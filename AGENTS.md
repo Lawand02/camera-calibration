@@ -171,8 +171,11 @@ Frozen-build docs: `BUILD_LINUX.md`, `BUILD_WINDOWS.md`. Frozen exes accept
   `paths.py` (`resource_root()`/`asset_path()` for `_MEIPASS`), `version.py`
   (multi-candidate build-info lookup), `main_window.py` (window icon),
   `storage.py` (**Windows fix**: `load_calibration` closes the NPZ handle
-  eagerly — an open handle blocks `os.replace` on Windows, WinError 32).
-  Frozen data dirs: Windows `%LOCALAPPDATA%\CameraCalibration`, Linux XDG;
+  eagerly — an open handle blocks `os.replace` on Windows, WinError 32),
+  `main.py` (**Windows fix**: `_ensure_stdout` forces UTF-8 on piped streams
+  — cp1252 pipes crashed on non-ASCII paths, e.g. unicode `CAMCAL_RESULTS_DIR`;
+  consoles untouched), ASCII-only self-check output. Frozen data dirs:
+  Windows `%LOCALAPPDATA%\CameraCalibration`, Linux XDG;
   `CAMCAL_RESULTS_DIR` / `--results-dir` overrides verified (argument wins);
   bundles never write into their own directory. Validated: Linux bundle
   (py3.10.12 build venv) and Windows bundle (py3.13.7 build venv, built via

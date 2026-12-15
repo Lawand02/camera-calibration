@@ -69,6 +69,12 @@ Exit code 0 = success. The exe is a windowed (GUI-subsystem) build: when
 launched from a terminal, stdout is inherited and CLI output is visible;
 exit codes are the authoritative contract in all cases.
 
+**Verification caveat (PowerShell 5.1):** it treats a native command's
+stderr as error records, which can mask a failing exe (subsequent statements
+and `$LASTEXITCODE` handling may misreport). For scripted/CI verification,
+check `$LASTEXITCODE` immediately after the call, or use `cmd /c` or a small
+Python `subprocess` harness — both report the true exit code and streams.
+
 Data locations (frozen): `%LOCALAPPDATA%\CameraCalibration\` with `Data\`,
 `Logs\`, `Config\`, `Cache\` subfolders. Override with `CAMCAL_RESULTS_DIR`
 or `--results-dir` (the argument wins). **Nothing is ever written inside the

@@ -11,10 +11,25 @@ sys.path.insert(0, str(PROJECT_DIR))
 
 
 def _ensure_stdout() -> None:
-    """Frozen windowed builds (Windows) may have no stdout; never crash on it."""
-    if sys.stdout is None:
+    """Frozen windowed builds (Windows) may have no stdout; never crash on it.
+
+    Also forces UTF-8 on piped/redirected streams: Windows defaults those to
+    the ANSI code page (cp1252), which crashes when printing non-ASCII paths
+    (e.g. a unicode ``CAMCAL_RESULTS_DIR``). Interactive consoles are left
+    untouched (they are already Unicode-safe); ``errors="replace"`` is a
+    last-resort guard against lone surrogates from exotic filenames.
+    """
+    for name in ("stdout", "stderr"):
+        stream = getattr(sys, name, None)
+        if stream is None:
+            try:
+                stream = open(os.devnull, "w")
+                setattr(sys, name, stream)
+            except Exception:
+                continue
         try:
-            sys.stdout = open(os.devnull, "w")
+            if not stream.isatty():
+                stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
 
