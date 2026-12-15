@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "camera-calibration-gui"
+version = "1.0.0"
+description = "PySide6 camera calibration application: live USB camera and image upload workflows"
+requires-python = ">=3.10"
+dependencies = [
+    "PySide6>=6.5",
+    "opencv-python>=4.8",
+    "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+markers = [
+    "gui: tests that require a Qt application (run offscreen)",
+]

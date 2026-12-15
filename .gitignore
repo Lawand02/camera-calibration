@@ -1,0 +1,23 @@
+# Virtual environments (never commit; venv/ here is the Windows build env)
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# User calibration data & regenerable analysis artifacts — never commit
+results/
+experiments/
+img/
+
+# Packaging / release outputs
+dist/
+build/
+releases/
+*.egg-info/
+
+# OS
+.DS_Store
+Thumbs.db
