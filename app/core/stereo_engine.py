@@ -9,6 +9,8 @@ from typing import Callable, Dict, List, Optional, Tuple
 import cv2
 import numpy as np
 
+from app.util.atomicio import atomic_copy, atomic_write_npz, atomic_write_text
+
 from .checkerboard import CheckerboardPattern, detect_corners, object_points
 from .dataset import Dataset, ImageRecord, ImageStatus, redetect_for_pattern
 
@@ -130,9 +132,19 @@ class StereoCalibrationResult:
 
     def save(self, path: Path) -> Path:
         path = Path(path)
-        path.write_text(json.dumps(self.to_dict(), indent=2))
-        np.savez(
-            str(path.with_suffix(".npz")),
+        if path.exists():
+            # Archive the previous result — never silently overwrite
+            # (mirrors the monocular CalibrationStore behaviour).
+            history = path.parent / "history"
+            history.mkdir(parents=True, exist_ok=True)
+            stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+            atomic_copy(path, history / f"{path.stem}_{stamp}.json")
+            previous_npz = path.with_suffix(".npz")
+            if previous_npz.exists():
+                atomic_copy(previous_npz, history / f"{path.stem}_{stamp}.npz")
+        atomic_write_text(path, json.dumps(self.to_dict(), indent=2))
+        atomic_write_npz(
+            path.with_suffix(".npz"),
             R=self.R, T=self.T, E=self.E, F=self.F, R1=self.R1, R2=self.R2,
             P1=self.P1, P2=self.P2, Q=self.Q,
             K1=self.K1 if self.K1 is not None else np.zeros((3, 3)),

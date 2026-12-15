@@ -2,12 +2,20 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
+
+from app.util.atomicio import (
+    atomic_copy,
+    atomic_write_bytes,
+    atomic_write_image,
+    atomic_write_npz,
+    atomic_write_text,
+)
+from app.util.paths import ensure_dir
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"}
 
@@ -21,13 +29,12 @@ def sanitize_name(name: str) -> str:
 class CalibrationStore:
     def __init__(self, root: Path):
         self.root = Path(root)
-        self.root.mkdir(parents=True, exist_ok=True)
+        ensure_dir(self.root)
 
     def dataset_dir(self, camera_name: str, resolution: str) -> Path:
         path = self.root / sanitize_name(camera_name) / sanitize_name(resolution)
-        (path / "images").mkdir(parents=True, exist_ok=True)
-        (path / "detected").mkdir(parents=True, exist_ok=True)
-        (path / "failed").mkdir(parents=True, exist_ok=True)
+        for sub in ("images", "detected", "failed"):
+            ensure_dir(path / sub)
         return path
 
     def next_image_index(self, directory: Path) -> int:
@@ -45,7 +52,7 @@ class CalibrationStore:
         if suffix not in IMAGE_EXTENSIONS:
             suffix = ".jpg"
         target = directory / "images" / f"image_{index:03d}{suffix}"
-        shutil.copy2(source_path, target)
+        atomic_copy(source_path, target)
         return target
 
     def import_image_bytes(self, data: bytes, camera_name: str, resolution: str, suffix: str = ".jpg", index: Optional[int] = None) -> Path:
@@ -53,39 +60,35 @@ class CalibrationStore:
         if index is None:
             index = self.next_image_index(directory)
         target = directory / "images" / f"image_{index:03d}{suffix.lower()}"
-        target.write_bytes(data)
+        atomic_write_bytes(target, data)
         return target
 
     def save_overlay(self, camera_name: str, resolution: str, record_id: str, image: np.ndarray) -> Path:
-        import cv2
         directory = self.dataset_dir(camera_name, resolution)
         target = directory / "detected" / f"{record_id}_overlay.jpg"
-        cv2.imwrite(str(target), image)
+        atomic_write_image(target, image)
         return target
 
     def save_undistorted(self, camera_name: str, resolution: str, record_id: str, image: np.ndarray) -> Path:
-        import cv2
         directory = self.dataset_dir(camera_name, resolution)
         target = directory / "detected" / f"{record_id}_undistorted.jpg"
-        cv2.imwrite(str(target), image)
+        atomic_write_image(target, image)
         return target
 
     def save_reprojection(self, camera_name: str, resolution: str, record_id: str, image: np.ndarray) -> Path:
-        import cv2
         directory = self.dataset_dir(camera_name, resolution)
         target = directory / "detected" / f"{record_id}_reproj.jpg"
-        cv2.imwrite(str(target), image)
+        atomic_write_image(target, image)
         return target
 
     def save_failed(self, camera_name: str, resolution: str, record_id: str, source_path: Optional[Path], image: Optional[np.ndarray] = None, message: str = "") -> Optional[Path]:
         directory = self.dataset_dir(camera_name, resolution)
         if source_path is not None and Path(source_path).exists():
             target = directory / "failed" / f"{record_id}{Path(source_path).suffix.lower() or '.jpg'}"
-            shutil.copy2(source_path, target)
+            atomic_copy(source_path, target)
         elif image is not None:
-            import cv2
             target = directory / "failed" / f"{record_id}.jpg"
-            cv2.imwrite(str(target), image)
+            atomic_write_image(target, image)
         else:
             return None
         report_path = directory / "failed" / "report.json"
@@ -96,7 +99,7 @@ class CalibrationStore:
             except Exception:
                 entries = []
         entries.append({"record_id": record_id, "file": target.name, "message": message, "timestamp": datetime.now().isoformat()})
-        report_path.write_text(json.dumps(entries, indent=2))
+        atomic_write_text(report_path, json.dumps(entries, indent=2))
         return target
 
     def sync_records(self, camera_name: str, resolution: str, records) -> List:
@@ -137,7 +140,7 @@ class CalibrationStore:
                 record.stored_path = existing_hashes[digest]
                 continue
             target = images_dir / f"image_{index:03d}{suffix}"
-            target.write_bytes(data)
+            atomic_write_bytes(target, data)
             existing_hashes[digest] = target
             record.stored_path = target
             index += 1
@@ -149,15 +152,14 @@ class CalibrationStore:
         npz_path = directory / "calibration.npz"
         if json_path.exists():
             # Archive the previous calibration — never silently overwrite.
-            history = directory / "history"
-            history.mkdir(exist_ok=True)
+            history = ensure_dir(directory / "history")
             stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-            shutil.copy2(json_path, history / f"calibration_{stamp}.json")
+            atomic_copy(json_path, history / f"calibration_{stamp}.json")
             if npz_path.exists():
-                shutil.copy2(npz_path, history / f"calibration_{stamp}.npz")
-        json_path.write_text(json.dumps(result.to_dict(), indent=2))
-        np.savez(
-            str(npz_path),
+                atomic_copy(npz_path, history / f"calibration_{stamp}.npz")
+        atomic_write_text(json_path, json.dumps(result.to_dict(), indent=2))
+        atomic_write_npz(
+            npz_path,
             K=result.K,
             D=result.D,
             rvecs=np.array([p.rvec for p in result.per_image], dtype=np.float64),
@@ -173,7 +175,12 @@ class CalibrationStore:
         json_path = directory / "calibration.json"
         if not json_path.exists():
             return None
-        data = json.loads(json_path.read_text())
+        try:
+            data = json.loads(json_path.read_text())
+        except (OSError, ValueError) as exc:
+            raise ValueError(
+                f"Calibration file is unreadable or corrupt: {json_path} ({exc})"
+            ) from exc
         npz_path = directory / "calibration.npz"
         if npz_path.exists():
             arrays = np.load(str(npz_path))

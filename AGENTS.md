@@ -70,6 +70,20 @@ QT_QPA_PLATFORM=offscreen python3 -m pytest tests/ -q   # run all tests
   re-detection.
 - `DiscoveryWorker`, `FormatProbeWorker` — async camera probing.
 
+### `app/util/` + `app/version.py` — cross-platform infrastructure
+- `paths.py` — **the only module** allowed to branch on `sys.frozen`,
+  platform or data-dir env vars. Dev → `<repo>/results`; frozen Windows →
+  `%LOCALAPPDATA%\CameraCalibration\{Data,Logs,Config,Cache}`; frozen Linux →
+  XDG dirs. `CAMCAL_RESULTS_DIR` overrides results. Never scatter such
+  checks into widgets/engines.
+- `atomicio.py` — `atomic_write_bytes/text/npz/image`, `atomic_copy`
+  (`.part` + `os.replace`, atomic on Windows and Linux; cleanup on failure).
+  **All persistence must go through these** — no direct `write_text`/
+  `write_bytes`/`imwrite`/`np.savez` for results.
+- `diagnostics.py` — system diagnostics report (no image/calibration content).
+- `../version.py` — `__version__` single source; build metadata injected by
+  packaging via `build/version_info.json` (absent in dev → empty dict).
+
 ### `app/widgets/` — Qt UI
 - `main_window.py` (in `app/`) — tab container for the four source panels.
 - `camera_panel.py`, `upload_panel.py`, `stereo_panel.py`,
@@ -116,9 +130,44 @@ QT_QPA_PLATFORM=offscreen python3 -m pytest tests/ -q   # run all tests
 - **Experiments**: `tools/calibration_experiments.py` compares calibration
   configurations on identical cached detections (cache + report + overlay
   contact sheets under `experiments/`). Run with `--configs base,a,b,...`.
+- **Baseline protection**: `tests/golden/` fixtures and
+  `tests/baseline/real_results_manifest.json` pin persisted calibration
+  values and the real 367-image dataset (sha256). Regression tests fail if
+  packaging work changes them. After an *intentional* recalibration run
+  `tools/update_baseline_manifest.py`; never regenerate golden fixtures
+  casually (they capture the pristine pre-production behavior).
+- **Repo hygiene**: git on `main`; `.gitignore` excludes `venv/` (Windows
+  build env), `results/`, `experiments/`, `img/`, `build/`, `dist/`,
+  `releases/`. Baseline commits: `075b341` (pristine), `6d6cbd1` (fixtures).
+  Release bundles must exclude tools/, tests/, experiments/, samples/,
+  img/, results/, venv/ (Phase 4 spec will enforce).
 
 ## Recent changes (newest first — always append here)
 
+- **2026-12-15 (2)**: Phase 2 — production safety / cross-platform compatibility.
+  **No calibration math, detector, object-point, flag or stereo-geometry changes.**
+  New: `app/util/paths.py` (single source of truth for platform dirs: dev
+  `<repo>/results`; frozen Windows `%LOCALAPPDATA%\CameraCalibration\{Data,Logs,Config,Cache}`;
+  frozen Linux XDG data/state/config/cache; `CAMCAL_RESULTS_DIR` env override;
+  `ensure_dir()` with actionable permission errors), `app/util/atomicio.py`
+  (atomic `.part`+`os.replace` writes for bytes/text/NPZ/images/copies —
+  interrupted writes never corrupt or delete data), `app/version.py`
+  (`__version__` + optional `build/version_info.json`; CLI `--version`),
+  `app/util/diagnostics.py` + Help → *System Diagnostics* dialog (CLI
+  `--diagnostics [PATH]`; records version/OS/Python/OpenCV/NumPy/PySide6/
+  camera backends/data+log dirs; no file contents). Changed: `storage.py`
+  (every write atomic; corrupt `calibration.json` → clear `ValueError`),
+  `stereo_engine.py` (`save()` archives previous stereo.json/npz into
+  `history/` — parity with the mono store), `main.py` (paths-based default,
+  `--version`, `--diagnostics`), `main_window.py` (About version line,
+  diagnostics menu action — additive only). **Baseline protection:** git repo
+  initialized; pristine commit `075b341`; golden fixtures `tests/golden/`
+  (mono+stereo, generated from pristine code) and real-dataset sha256 manifest
+  `tests/baseline/real_results_manifest.json` prove K, D, rvecs, tvecs, R, T,
+  errors and the real 367-image calibration are unchanged; new tests cover
+  fresh-install layout, upgrade-over-existing-data preservation, stereo
+  history, interrupted-write recovery, unicode filenames, permission errors.
+  Suite: **168 passed** (was 142).
 - **2026-12-15**: Final A/B/C calibration comparison — `tools/final_calibration_comparison.py`
   (report `experiments/final_comparison_report.json`, high-error sheet
   `experiments/overlays/high_error_C_1024x768.png`). Read-only against the

@@ -15,8 +15,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app import version as app_version
 from app.core.storage import CalibrationStore
 from app.widgets.camera_panel import CameraPanel
+from app.widgets.diagnostics_dialog import DiagnosticsDialog
 from app.widgets.existing_dataset_panel import ExistingDatasetPanel
 from app.widgets.stereo_panel import StereoPanel
 from app.widgets.upload_panel import UploadPanel
@@ -85,6 +87,9 @@ class MainWindow(QMainWindow):
         file_menu.addAction(exit_action)
 
         help_menu = self.menuBar().addMenu("&Help")
+        diagnostics_action = QAction("System Diagnostics...", self)
+        diagnostics_action.triggered.connect(self._show_diagnostics)
+        help_menu.addAction(diagnostics_action)
         about = QAction("About", self)
         about.triggered.connect(self._about)
         help_menu.addAction(about)
@@ -96,7 +101,7 @@ class MainWindow(QMainWindow):
         QMessageBox.about(
             self,
             "About Camera Calibration",
-            "Camera Calibration application.\n\n"
+            f"{app_version.APP_NAME} {app_version.__version__}\n\n"
             "Input methods:\n"
             "  - Live USB camera capture\n"
             "  - Upload existing calibration images\n"
@@ -105,6 +110,9 @@ class MainWindow(QMainWindow):
             "Both single-camera input methods share one calibration engine.\n"
             f"Results directory: {self.store.root}",
         )
+
+    def _show_diagnostics(self):
+        DiagnosticsDialog(self).exec()
 
     def _on_source_changed(self, index: int):
         if index != 0:

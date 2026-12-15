@@ -10,17 +10,32 @@ sys.path.insert(0, str(PROJECT_DIR))
 
 
 def main():
+    from app import version as app_version
+    from app.util import paths
+
     parser = argparse.ArgumentParser(description="Camera Calibration GUI")
     parser.add_argument(
         "--results-dir",
         type=Path,
-        default=PROJECT_DIR / "results",
-        help="Root directory for calibration results (default: <project>/results)",
+        default=None,
+        help="Root directory for calibration results "
+             "(default: platform application data; in development <project>/results)",
+    )
+    parser.add_argument(
+        "--version", action="version", version=app_version.version_string())
+    parser.add_argument(
+        "--diagnostics", nargs="?", const="", default=None, metavar="PATH",
+        help="Print a diagnostics report; also write it to PATH when given",
     )
     args = parser.parse_args()
 
-    from PySide6.QtWidgets import QApplication
-    from app.main_window import MainWindow
+    if args.diagnostics is not None:
+        from app.util import diagnostics
+        print(diagnostics.format_report())
+        if args.diagnostics:
+            diagnostics.write_report(args.diagnostics)
+            print(f"Saved: {args.diagnostics}")
+        return
 
     try:
         import cv2
@@ -28,11 +43,14 @@ def main():
     except Exception:
         pass
 
-    app = QApplication(sys.argv)
-    app.setApplicationName("Camera Calibration")
-    app.setOrganizationName("CameraCalibration")
+    from PySide6.QtWidgets import QApplication
+    from app.main_window import MainWindow
 
-    window = MainWindow(args.results_dir)
+    app = QApplication(sys.argv)
+    app.setApplicationName(paths.DISPLAY_NAME)
+    app.setOrganizationName(paths.ORGANIZATION_NAME)
+
+    window = MainWindow(paths.results_dir(args.results_dir))
     window.show()
     sys.exit(app.exec())
 
