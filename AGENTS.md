@@ -23,7 +23,12 @@ A PySide6 desktop application for **checkerboard camera calibration**:
 ```bash
 python main.py                                          # run the app
 QT_QPA_PLATFORM=offscreen python3 -m pytest tests/ -q   # run all tests
+bash packaging/build_linux.sh                           # frozen build (Linux)
+powershell -File packaging\build_windows.ps1            # frozen build (Windows)
 ```
+
+Frozen-build docs: `BUILD_LINUX.md`, `BUILD_WINDOWS.md`. Frozen exes accept
+`--version`, `--diagnostics`, `--smoke-test`, `--self-check` (exit 0 = OK).
 
 - No linter/typechecker is configured; pytest is the only gate. GUI tests carry
   `@pytest.mark.gui`.
@@ -138,11 +143,43 @@ QT_QPA_PLATFORM=offscreen python3 -m pytest tests/ -q   # run all tests
   casually (they capture the pristine pre-production behavior).
 - **Repo hygiene**: git on `main`; `.gitignore` excludes `venv/` (Windows
   build env), `results/`, `experiments/`, `img/`, `build/`, `dist/`,
-  `releases/`. Baseline commits: `075b341` (pristine), `6d6cbd1` (fixtures).
-  Release bundles must exclude tools/, tests/, experiments/, samples/,
-  img/, results/, venv/ (Phase 4 spec will enforce).
+  `releases/`, `config/`, `.cache/`. Baseline commits: `075b341` (pristine),
+  `6d6cbd1` (fixtures), `4ea5afd` (Phase 2), `394b683` (Phase 3). Release
+  bundles exclude tools/, tests/, experiments/, samples/, img/, results/,
+  venv/ (enforced by the `packaging/` specs; sole exception: golden fixtures
+  bundled as `golden/` for the frozen self-check).
 
 ## Recent changes (newest first — always append here)
+
+- **2026-12-15 (4)**: Phase 4 — PyInstaller **onedir** frozen builds (both
+  platforms; no installers yet). New: `packaging/make_icons.py` (deterministic
+  `assets/icon.png` + hand-written multi-size `icon.ico`, no Pillow),
+  `packaging/make_version_info.py` (→ `build/version_info.json`: app version,
+  commit, UTC timestamp, build OS, Python/PyInstaller/OpenCV/NumPy/PySide6 —
+  the build provenance record), `packaging/{linux,windows}/camera_calibration.spec`
+  (onedir, `console=False`, excludes pytest + unused PySide6 addons, bundles
+  icon + `golden/` fixtures + version metadata; Windows spec also embeds the
+  icon and a synthesized version resource — ProductVersion 1.0.0.0,
+  SpecialBuild=commit, verified via PowerShell), `packaging/build_linux.sh` +
+  `packaging/build_windows.ps1` (isolated build venvs from
+  `requirements-build.txt`; env overrides BUILD_VENV/DIST/WORK),
+  `app/selftest.py` (`--smoke-test`: offscreen MainWindow build/teardown,
+  exit 0/1), `app/selfcheck.py` (`--self-check`: bundled golden persistence
+  regression + data/log/config/cache writability incl. unicode + bundle
+  integrity; works frozen and in dev), `tests/test_selfcheck.py`. Changed:
+  `main.py` (new CLI flags, icon, `sys.exit(main())`, windowed-stdout guard),
+  `paths.py` (`resource_root()`/`asset_path()` for `_MEIPASS`), `version.py`
+  (multi-candidate build-info lookup), `main_window.py` (window icon),
+  `storage.py` (**Windows fix**: `load_calibration` closes the NPZ handle
+  eagerly — an open handle blocks `os.replace` on Windows, WinError 32).
+  Frozen data dirs: Windows `%LOCALAPPDATA%\CameraCalibration`, Linux XDG;
+  `CAMCAL_RESULTS_DIR` / `--results-dir` overrides verified (argument wins);
+  bundles never write into their own directory. Validated: Linux bundle
+  (py3.10.12 build venv) and Windows bundle (py3.13.7 build venv, built via
+  WSL interop — native toolchain) both pass `--version`/`--diagnostics`/
+  `--smoke-test`/`--self-check` 4/4, env-override + unicode runs, and leave
+  the bundle unmodified. Suite: **172 passed**. Docs: `BUILD_LINUX.md`,
+  `BUILD_WINDOWS.md`; DEPENDENCIES.md pyinstaller row now verified.
 
 - **2026-12-15 (3)**: Phase 3 — reproducible dependencies. `requirements.txt`
   = release lock (PySide6==6.12.1, numpy==2.2.6, **opencv-python-headless**==5.1.0.95),

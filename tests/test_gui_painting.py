@@ -9,12 +9,6 @@ import numpy as np
 import pytest
 
 
-@pytest.fixture
-def qapp():
-    from PySide6.QtWidgets import QApplication
-    return QApplication.instance() or QApplication([])
-
-
 def test_image_canvas_paints_at_multiple_sizes(qapp, board_images):
     from app.util.imaging import ndarray_to_pixmap
     from app.widgets.image_viewer import ImageCanvas

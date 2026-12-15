@@ -184,7 +184,12 @@ class CalibrationStore:
         npz_path = directory / "calibration.npz"
         if npz_path.exists():
             arrays = np.load(str(npz_path))
-            data["_npz"] = {k: arrays[k] for k in arrays.files}
+            try:
+                data["_npz"] = {k: arrays[k] for k in arrays.files}
+            finally:
+                # Release the file handle eagerly: on Windows an open NPZ
+                # handle would block later os.replace()/delete operations.
+                arrays.close()
         return CalibrationResult.from_dict(data, directory=directory)
 
     def list_datasets(self) -> List[Dict]:

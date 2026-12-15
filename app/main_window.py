@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QUrl, Signal
-from PySide6.QtGui import QAction, QDesktopServices
+from PySide6.QtGui import QAction, QDesktopServices, QIcon
 from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from app import version as app_version
 from app.core.storage import CalibrationStore
+from app.util import paths
 from app.widgets.camera_panel import CameraPanel
 from app.widgets.diagnostics_dialog import DiagnosticsDialog
 from app.widgets.existing_dataset_panel import ExistingDatasetPanel
@@ -35,6 +36,9 @@ class MainWindow(QMainWindow):
     def __init__(self, results_dir: Path):
         super().__init__()
         self.setWindowTitle("Camera Calibration")
+        icon_path = paths.asset_path("icon.png")
+        if icon_path.exists():
+            self.setWindowIcon(QIcon(str(icon_path)))
         self.resize(1280, 860)
 
         self.store = CalibrationStore(Path(results_dir))

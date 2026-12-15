@@ -96,6 +96,25 @@ def cache_dir() -> Path:
     return REPO_ROOT / ".cache"
 
 
+def resource_root() -> Path:
+    """Root of bundled read-only resources.
+
+    Frozen (PyInstaller onedir): the extraction directory (``sys._MEIPASS``,
+    i.e. ``_internal`` next to the executable). Development: the repo root.
+    """
+    if is_frozen():
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            return Path(meipass)
+        return Path(sys.executable).resolve().parent
+    return REPO_ROOT
+
+
+def asset_path(name: str) -> Path:
+    """Path to a bundled asset (e.g. ``icon.png``). May not exist in dev."""
+    return resource_root() / "assets" / name
+
+
 def ensure_dir(path: PathLike) -> Path:
     """mkdir -p with an actionable error on permission problems."""
     path = Path(path)

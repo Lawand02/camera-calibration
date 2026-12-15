@@ -12,10 +12,18 @@ APP_NAME = "Camera Calibration"
 
 def _build_info_path() -> Optional[Path]:
     if getattr(sys, "frozen", False):
-        candidate = Path(sys.executable).resolve().parent / "version_info.json"
+        # onedir: metadata sits next to the executable; the bundle copy
+        # (_MEIPASS) is a fallback for alternative layouts.
+        candidates = [Path(sys.executable).resolve().parent / "version_info.json"]
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            candidates.append(Path(meipass) / "version_info.json")
     else:
-        candidate = Path(__file__).resolve().parents[1] / "build" / "version_info.json"
-    return candidate if candidate.exists() else None
+        candidates = [Path(__file__).resolve().parents[1] / "build" / "version_info.json"]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return None
 
 
 def build_info() -> dict:

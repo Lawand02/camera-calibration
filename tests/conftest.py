@@ -21,6 +21,13 @@ def pattern():
 
 
 @pytest.fixture
+def qapp():
+    """Shared offscreen QApplication (reused if one already exists)."""
+    from PySide6.QtWidgets import QApplication
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
 def board_images():
     """A set of synthetic checkerboard images with varied poses."""
     images = []

@@ -12,6 +12,10 @@ results/
 experiments/
 img/
 
+# Development-mode app dirs (frozen builds use platform dirs instead)
+config/
+.cache/
+
 # Packaging / release outputs
 dist/
 build/

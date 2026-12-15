@@ -24,16 +24,17 @@ Update floors and pins together — never one without the other.
 | opencv-python-headless | 5.1.0.95 | pass (166+2 skip) | pass (168) |
 | opencv-python (full) | 5.1.0.95 | pass (166+2 skip) | pass (168) |
 | pytest | 9.2.0 | pass | pass |
-| pyinstaller | 6.22.3 (pinned) | not yet installed — verified in Phase 4 | same |
+| pyinstaller | 6.22.3 (pinned) | pass — built the frozen onedir bundle (Phase 4) | pass — built the frozen onedir bundle (Phase 4) |
+
+Suite expectations: Linux **168 passed** at Phase 3 (**172** with the Phase-4
+self-check tests); Windows **166 passed + 2 skipped**
+(the two POSIX permission tests skip by design when `os.geteuid` is absent).
 
 All four clean-environment runs (2 platforms x 2 OpenCV variants) used
 fresh virtual environments with the exact pins; the existing dev `venv/`
 was not modified. Windows used throwaway venvs under `C:\Users\Public`
 (`cc-win-full`, `cc-win-headless`), deleted after verification to reclaim
 disk space — recreate with the commands below.
-
-Suite expectations: Linux **168 passed**; Windows **166 passed + 2 skipped**
-(the two POSIX permission tests skip by design when `os.geteuid` is absent).
 
 ## Dependency separation
 
@@ -123,8 +124,11 @@ Build environment (Phase 4+): `pip install -r requirements-build.txt`.
   `/dev/video*`; Windows venvs not exercised against a physical camera).
   Camera logic is covered by mocked discovery tests only — hardware
   validation remains manual (`tools/diagnose_camera.py`).
-- **pyinstaller 6.22.3** is pinned (current release) but not yet installed;
-  Phase 4 verifies it in both build environments.
+- **pyinstaller 6.22.3** is pinned (current release) and **verified in
+  Phase 4**: installed in isolated build venvs on both platforms (Windows
+  py3.13.7, Linux py3.10.12, both with hooks-contrib 2026.11) and used to
+  produce the onedir bundles; frozen `--smoke-test` and `--self-check` pass
+  on both. Build recipes: `BUILD_WINDOWS.md`, `BUILD_LINUX.md`.
 - `pyproject.toml` floors (PySide6>=6.5, headless>=4.8) are expected
   minimums, not individually tested; only the pinned matrix is tested.
 - Repo `venv/` (Windows dev: py3.13.7, PySide6 6.12.1, opencv-python full
