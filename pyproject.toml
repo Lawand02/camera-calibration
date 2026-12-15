@@ -7,14 +7,19 @@ name = "camera-calibration-gui"
 version = "1.0.0"
 description = "PySide6 camera calibration application: live USB camera and image upload workflows"
 requires-python = ">=3.10"
+# Minimum supported floors; exact tested pins live in requirements*.txt
+# (see DEPENDENCIES.md). Keep floors and pins in sync.
 dependencies = [
     "PySide6>=6.5",
-    "opencv-python>=4.8",
-    "numpy>=1.24",
+    # Release standard: headless build (app never uses HighGUI; no bundled Qt).
+    "opencv-python-headless>=4.8",
+    # opencv 5.x metadata requires numpy>=2.
+    "numpy>=2",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest>=8.0"]
+build = ["pyinstaller>=6.0"]
 
 [tool.setuptools.packages.find]
 include = ["app*"]

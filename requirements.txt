@@ -1,3 +1,14 @@
-PySide6>=6.5
-opencv-python>=4.8
-numpy>=1.24
+# Runtime dependencies — exact tested pins (see DEPENDENCIES.md for the
+# tested-version matrix and the headless-vs-full evaluation).
+#
+# Tested on: Python 3.10.12 (Linux/WSL x64) and Python 3.13.7 (Windows x64).
+# opencv 5.1.0.95 metadata requires numpy>=2, hence the numpy 2.x pin.
+#
+# INSTALL EXACTLY ONE OpenCV DISTRIBUTION per environment. This release lock
+# uses the headless build (the app never calls cv2.imshow/namedWindow/waitKey,
+# and headless ships no bundled Qt — safest for PyInstaller). The full
+# opencv-python wheel also passes the entire suite; it remains a valid
+# development choice. Never install both variants together.
+PySide6==6.12.1
+numpy==2.2.6
+opencv-python-headless==5.1.0.95

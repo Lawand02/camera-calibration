@@ -144,6 +144,20 @@ QT_QPA_PLATFORM=offscreen python3 -m pytest tests/ -q   # run all tests
 
 ## Recent changes (newest first — always append here)
 
+- **2026-12-15 (3)**: Phase 3 — reproducible dependencies. `requirements.txt`
+  = release lock (PySide6==6.12.1, numpy==2.2.6, **opencv-python-headless**==5.1.0.95),
+  `requirements-dev.txt` (+pytest==9.2.0), `requirements-build.txt`
+  (+pyinstaller==6.22.3 — verified in Phase 4). pyproject floors synced:
+  `numpy>=2` (OpenCV 5.x metadata requires it), headless variant, extras
+  `dev`/`build`. **Decision: headless OpenCV = release pin** — verified in
+  4 clean environments (Linux py3.10.12 + Windows py3.13.7 × full &
+  headless): full suite 168 passed (Linux) / 166+2 skipped (Windows) in all
+  four; headless ships no Qt (the Linux full wheel ships `cv2/qt/` plugins);
+  app has zero HighGUI usage. **Never install both OpenCV variants in one
+  env.** Clean-install verification used throwaway venvs (Windows ones
+  deleted for disk space; recreate per DEPENDENCIES.md). Existing `venv/`
+  untouched (full opencv, numpy 2.5.5 — still valid for dev). Doc:
+  DEPENDENCIES.md.
 - **2026-12-15 (2)**: Phase 2 — production safety / cross-platform compatibility.
   **No calibration math, detector, object-point, flag or stereo-geometry changes.**
   New: `app/util/paths.py` (single source of truth for platform dirs: dev

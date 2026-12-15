@@ -1,0 +1,12 @@
+# Development & test dependencies — exact tested pins.
+#
+# Usage:
+#   python -m venv .venv && .venv/bin/python -m pip install -U pip
+#   pip install -r requirements-dev.txt
+#   # Linux/WSL headless (CI): QT_QPA_PLATFORM=offscreen python -m pytest tests/ -q
+#   # Windows:                 python -m pytest tests\ -q
+#
+# Expected: 168 passed on Linux; 166 passed + 2 skipped on Windows
+# (the two POSIX permission tests skip by design when os.geteuid is absent).
+-r requirements.txt
+pytest==9.2.0
