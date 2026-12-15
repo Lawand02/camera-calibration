@@ -1,0 +1,53 @@
+{
+  "note": "Integrity baseline for the real 367-image calibration. Regenerate ONLY with tools/update_baseline_manifest.py after an intentional recalibration.",
+  "files": {
+    "calibration.json": "results/UPLOADED/1024x768/calibration.json",
+    "calibration.npz": "results/UPLOADED/1024x768/calibration.npz"
+  },
+  "sha256_json": "11079d174a96fdea8bcd9486f83cb905eae0050612fe2e4ecdc98d39b81b5152",
+  "sha256_npz": "4f9ff32bde787c362721601df7da39e97aca3b5de5e3e3cb2dd44b5c0f5f8eb2",
+  "rms": 0.8315749390463166,
+  "K": [
+    [
+      1291.9057143524287,
+      0.0,
+      524.3316717396903
+    ],
+    [
+      0.0,
+      1300.8359369927493,
+      364.7398857127461
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "D": [
+    [
+      -0.28337888778306974,
+      -0.15659075066694847,
+      -0.0006500089107051282,
+      -0.00427901935743025,
+      1.1097100550098329
+    ]
+  ],
+  "image_count": 367,
+  "per_image_count": 367,
+  "max_error": 5.21851611290086,
+  "first": {
+    "record_id": "img_0017",
+    "display_name": "image_001.bmp",
+    "error": 0.37597503417961564
+  },
+  "last": {
+    "record_id": "img_0464",
+    "display_name": "image_367.bmp",
+    "error": 0.17332914789538995
+  },
+  "square": [
+    100.0,
+    99.5
+  ]
+}
