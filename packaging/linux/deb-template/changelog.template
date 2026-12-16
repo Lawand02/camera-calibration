@@ -1,0 +1,6 @@
+camera-calibration (@VERSION@) jammy; urgency=medium
+
+  * Phase 5 release: packaged the Phase-4 PyInstaller onedir build
+    (build commit recorded in the bundle version_info.json).
+
+ -- Camera Calibration Dev <dev@camera-calibration.local>  @DATE@

@@ -151,6 +151,32 @@ Frozen-build docs: `BUILD_LINUX.md`, `BUILD_WINDOWS.md`. Frozen exes accept
 
 ## Recent changes (newest first — always append here)
 
+- **2026-12-16**: Phase 5 — Windows installer + Linux DEB (no AppImage /
+  auto-update / CI). New: `packaging/windows/installer.iss` (Inno Setup 6;
+  stable AppId `e9c26212-153d-4778-8261-a5ec38b91a1e` — registry key has NO
+  braces around the GUID; Program Files default; all-users Start Menu;
+  optional desktop icon; uninstall never touches `%LOCALAPPDATA%`),
+  `packaging/windows/build_installer.ps1` (version from `app/version.py`,
+  ISCC auto-detect; wraps the Phase-4 bundle, never rebuilds it),
+  `packaging/linux/deb-template/` (control/launcher/desktop/copyright/
+  changelog) + `packaging/linux/build_deb.sh` (stages under `/tmp` — drvfs
+  0777 breaks dpkg-deb; normalizes 0755/0644; **no maintainer scripts by
+  design** so removal/purge can never touch user data). DEB `Depends:`
+  verified by scanning NEEDED entries of every bundle ELF + dpkg -S/apt-cache
+  mapping: libc6, libdrm2, libegl1, libgl1, libwayland-{client,cursor,server}0,
+  libwayland-egl1, libxcb1 + 8 xcb util libs, libxkbcommon-x11-0 (bundled and
+  therefore NOT declared: libstdc++, libgcc_s, libfontconfig, Qt/OpenCV/
+  NumPy/Python). glibc floor measured by full symbol scan: **2.35** →
+  Ubuntu 22.04+/Debian 12+ (tested 22.04.5 incl. WSLg; Debian untested).
+  Repo declares NO license → DEB copyright honestly says `License: UNKNOWN`.
+  Launcher gates GUI mode on xcb libs with an actionable apt hint; CLI modes
+  need none (both paths validated). Validated end-to-end on both platforms:
+  install → CLI battery → upgrade (1.0.0→1.0.1 test builds) → uninstall/purge,
+  with SHA-256-proven user-data preservation; Windows registry version
+  transition verified. Docs: `INSTALL_WINDOWS.md`, `INSTALL_LINUX.md`,
+  `RELEASE_CHECKLIST.md` (incl. manual camera test procedures — hardware
+  still never claimed). Suite unchanged: 172 passed.
+
 - **2026-12-15 (4)**: Phase 4 — PyInstaller **onedir** frozen builds (both
   platforms; no installers yet). New: `packaging/make_icons.py` (deterministic
   `assets/icon.png` + hand-written multi-size `icon.ico`, no Pillow),

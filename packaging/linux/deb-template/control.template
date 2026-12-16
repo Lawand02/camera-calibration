@@ -1,0 +1,18 @@
+Package: camera-calibration
+Version: @VERSION@
+Section: science
+Priority: optional
+Architecture: amd64
+Depends: @DEPENDS@
+Maintainer: Camera Calibration Developers <dev@camera-calibration.local>
+Installed-Size: @INSTALLED_SIZE@
+Description: Checkerboard camera calibration GUI
+ PySide6 desktop application for checkerboard-based camera calibration:
+ live USB camera capture with real-time corner overlay, image batch
+ import, monocular and stereo calibration, reprojection-error
+ diagnostics, and saved results with history archiving.
+ .
+ This package ships a self-contained PyInstaller build (Python, Qt 6 and
+ OpenCV bundled under /opt/camera-calibration). User data is stored in the
+ user XDG directories (~/.local/share/CameraCalibration and friends) and is
+ never removed on upgrade, removal or purge.

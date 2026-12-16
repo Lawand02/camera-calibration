@@ -1,0 +1,40 @@
+#!/bin/sh
+# Camera Calibration launcher (Debian package).
+# - preserves the user environment (exec inherits it)
+# - forwards all arguments to the frozen application
+# - CLI modes (--version/--diagnostics/--smoke-test/--self-check) run
+#   without any graphical runtime libraries
+# - GUI mode checks the Qt xcb runtime and prints an actionable error
+set -u
+
+APP_ROOT=/opt/camera-calibration
+BIN="$APP_ROOT/CameraCalibration"
+XCB_PLUGIN="$APP_ROOT/_internal/PySide6/Qt/plugins/platforms/libqxcb.so"
+
+if [ ! -x "$BIN" ]; then
+    echo "camera-calibration: installation missing or damaged ($BIN not found)." >&2
+    echo "Reinstall with: sudo apt install ./camera-calibration_*.deb" >&2
+    exit 1
+fi
+
+# CLI modes never need the X11 runtime.
+case "${1-}" in
+    --version|--diagnostics|--smoke-test|--self-check)
+        exec "$BIN" "$@"
+        ;;
+esac
+
+# GUI mode: verify the xcb platform runtime is complete.
+if [ -f "$XCB_PLUGIN" ]; then
+    missing=$(ldd "$XCB_PLUGIN" 2>/dev/null | awk '/not found/ {print $1}')
+    if [ -n "$missing" ]; then
+        echo "camera-calibration: missing runtime libraries for the graphical interface:" >&2
+        for m in $missing; do echo "  - $m" >&2; done
+        echo "Install the required packages with:" >&2
+        echo "  sudo apt install libc6 libdrm2 libegl1 libgl1 libwayland-client0 libwayland-cursor0 libwayland-egl1 libwayland-server0 libxcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-util1 libxcb-xkb1 libxkbcommon-x11-0" >&2
+        echo "Headless CLI modes still work, e.g.: camera-calibration --self-check" >&2
+        exit 1
+    fi
+fi
+
+exec "$BIN" "$@"

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Camera Calibration
+GenericName=Camera Calibration
+Comment=Checkerboard camera calibration (monocular and stereo)
+Exec=camera-calibration
+Icon=camera-calibration
+Terminal=false
+Categories=Science;Electronics;
+Keywords=calibration;camera;checkerboard;stereo;
+StartupNotify=true

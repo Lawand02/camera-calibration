@@ -1,0 +1,82 @@
+# Release checklist
+
+Process for cutting a release from the Phase-5 packaging pipeline.
+Artifacts land in `releases/` (gitignored — never commit binaries).
+
+## 0. Version consistency (single source of truth)
+
+- [ ] `app/version.py` `__version__` is the ONLY version source; bump it in
+      its own commit.
+- [ ] Installer version is read from it by `packaging\windows\build_installer.ps1`
+      (`INSTALLER_VERSION` env override is for TEST builds only).
+- [ ] DEB version is read from it by `packaging/linux/build_deb.sh`
+      (`DEB_VERSION` override is for TEST builds only).
+- [ ] Bundle build metadata (`version_info.json`: commit + UTC timestamp)
+      matches the app-code commit. If app code changed, rebuild the bundle
+      FIRST — installers/DEB wrap the Phase-4 output and never rebuild it.
+- [ ] About dialog (in-app) shows the expected version (it reads
+      `app/version.py` at runtime).
+
+## 1. Build
+
+- [ ] `bash packaging/build_linux.sh` → `dist/linux/CameraCalibration/`
+- [ ] `powershell -File packaging\build_windows.ps1` → `dist\windows\CameraCalibration\`
+- [ ] `powershell -File packaging\windows\build_installer.ps1` → `releases\CameraCalibration-Setup.exe`
+- [ ] `bash packaging/linux/build_deb.sh` → `releases\camera-calibration.deb`
+
+## 2. Regression (all must pass — never alter calibration values to pass)
+
+- [ ] `QT_QPA_PLATFORM=offscreen python3 -m pytest tests/ -q` → 172 passed
+- [ ] Golden fixtures + real-data sha256 manifest unchanged
+      (`tests/golden/`, `tests/baseline/real_results_manifest.json`)
+- [ ] Frozen `--self-check` 4/4 on BOTH bundles (before packaging)
+
+## 3. Package validation
+
+- [ ] `dpkg-deb --info` / `--contents`: name `camera-calibration`, version,
+      `amd64`, Depends list intact.
+- [ ] Windows silent install: layout in `C:\Program Files\CameraCalibration`,
+      all-users Start Menu group, registry key
+      `HKLM\...\Uninstall\e9c26212-153d-4778-8261-a5ec38b91a1e_is1`
+      (no braces around the GUID) with the correct `DisplayVersion`.
+- [ ] Installed app on both platforms: `--version`, `--diagnostics`,
+      `--smoke-test`, `--self-check` all exit 0.
+- [ ] Windows exe version resource (ProductVersion/SpecialBuild) correct.
+
+## 4. Data-preservation battery (SHA-256 evidence)
+
+- [ ] Seed TEST data only (never real results): monocular
+      `calibration.json` + `calibration.npz` + one `history/` file into the
+      platform data dir.
+- [ ] Manifest (`sha256sum`) → install → manifest → identical.
+- [ ] Upgrade (Windows: same-AppId setup, e.g. a 1.0.1 test build;
+      Linux: `dpkg -i` newer version) → manifest → identical;
+      registered version updated (1.0.0 → 1.0.1).
+- [ ] Uninstall (Windows) / purge (Linux) → manifest → identical.
+- [ ] After Linux purge: `/opt/camera-calibration`, `/usr/bin/camera-calibration`,
+      desktop entry and icon are gone; user data untouched.
+- [ ] After Windows uninstall: app dir, Start Menu group and registry key gone.
+
+## 5. Camera (manual — never claim support without hardware evidence)
+
+- [ ] Run the manual camera procedure in `INSTALL_WINDOWS.md` /
+      `INSTALL_LINUX.md` (DirectShow / MediaFoundation / V4L2 / See3CAM_CU30,
+      discovery, capture, resolution switch, disconnection, resource release).
+- [ ] Record backend(s), camera model, date and results in the release notes.
+
+## 6. Distribute
+
+- [ ] Record SHA-256 + size of both artifacts in the release notes.
+- [ ] Artifacts are unsigned — document the SmartScreen (Windows) and
+      "unauthenticated local package" (apt) warnings for users.
+- [ ] Commit packaging/doc changes separately (`release: ...`);
+      never amend history.
+
+## Known platform limitations (carry into release notes)
+
+- Unsigned artifacts; no automatic updates; no CI release automation.
+- Windows x64 only; Linux amd64 only.
+- Linux glibc ≥ 2.35 (Ubuntu 22.04+ / Debian 12+; tested on Ubuntu 22.04.5 only).
+- DEB copyright states `License: UNKNOWN` until the repository declares a
+  license — resolve before external redistribution.
+- Physical camera support not validated by automation.

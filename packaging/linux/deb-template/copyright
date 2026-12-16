@@ -1,0 +1,12 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: camera-calibration
+Upstream-Contact: Camera Calibration Developers <dev@camera-calibration.local>
+
+Files: *
+Copyright: Camera Calibration project contributors
+License: UNKNOWN
+ The source repository from which this package was built declares no
+ license: no LICENSE or COPYING file exists in the repository. Until the
+ project owners declare a license, redistribution rights are unclear and
+ this package must be treated as all-rights-reserved. This notice is
+ intentionally honest rather than inventing a license.
