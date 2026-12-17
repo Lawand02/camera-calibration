@@ -1,0 +1,202 @@
+{
+  "tool": "tools/hardware_camera_test.py",
+  "timestamp_utc": "2026-12-17T09:02:50Z",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.7",
+  "opencv": "5.1.0",
+  "backends_requested": [
+    "dshow",
+    "msmf"
+  ],
+  "enumeration": {
+    "dshow": {
+      "0": "opens",
+      "1": "no-device",
+      "2": "no-device",
+      "3": "no-device"
+    },
+    "msmf": {
+      "0": "opens",
+      "1": "no-device",
+      "2": "no-device",
+      "3": "no-device"
+    }
+  },
+  "backend_results": [
+    {
+      "backend": "dshow",
+      "label": "DirectShow",
+      "index": 0,
+      "open": "ok",
+      "default_resolution": [
+        640,
+        480
+      ],
+      "driver_reported_fps": -1.0,
+      "resolution_probe": [
+        {
+          "requested": [
+            1920,
+            1080
+          ],
+          "driver_actual": [
+            1920,
+            1080
+          ],
+          "frames_matched_request": true,
+          "supported": true
+        },
+        {
+          "requested": [
+            1280,
+            720
+          ],
+          "driver_actual": [
+            1280,
+            720
+          ],
+          "frames_matched_request": true,
+          "supported": true
+        },
+        {
+          "requested": [
+            640,
+            480
+          ],
+          "driver_actual": [
+            640,
+            480
+          ],
+          "frames_matched_request": true,
+          "supported": true
+        }
+      ],
+      "measured_at_resolution": [
+        1920,
+        1080
+      ],
+      "capture": {
+        "frames_captured": 46,
+        "failed_reads": 0,
+        "measured_fps": 7.55,
+        "frame_shape": [
+          1080,
+          1920,
+          3
+        ],
+        "brightness_mean": 15.9,
+        "brightness_min": 15.0,
+        "stability": {
+          "interval_mean_ms": 132.44,
+          "interval_stdev_ms": 21.66,
+          "interval_min_ms": 27.62,
+          "interval_max_ms": 146.1,
+          "jitter_ratio": 0.1635
+        },
+        "suspected_black_feed": false
+      },
+      "release": "ok",
+      "reconnect": "ok"
+    },
+    {
+      "backend": "msmf",
+      "label": "MediaFoundation",
+      "index": 0,
+      "open": "ok",
+      "default_resolution": [
+        640,
+        480
+      ],
+      "driver_reported_fps": 30.0,
+      "resolution_probe": [
+        {
+          "requested": [
+            1920,
+            1080
+          ],
+          "driver_actual": [
+            1920,
+            1080
+          ],
+          "frames_matched_request": true,
+          "supported": true
+        },
+        {
+          "requested": [
+            1280,
+            720
+          ],
+          "driver_actual": [
+            1280,
+            720
+          ],
+          "frames_matched_request": true,
+          "supported": true
+        },
+        {
+          "requested": [
+            640,
+            480
+          ],
+          "driver_actual": [
+            640,
+            480
+          ],
+          "frames_matched_request": true,
+          "supported": true
+        }
+      ],
+      "measured_at_resolution": [
+        1920,
+        1080
+      ],
+      "capture": {
+        "frames_captured": 154,
+        "failed_reads": 0,
+        "measured_fps": 25.64,
+        "frame_shape": [
+          1080,
+          1920,
+          3
+        ],
+        "brightness_mean": 16.0,
+        "brightness_min": 16.0,
+        "stability": {
+          "interval_mean_ms": 39.0,
+          "interval_stdev_ms": 50.61,
+          "interval_min_ms": 4.2,
+          "interval_max_ms": 144.17,
+          "jitter_ratio": 1.2977
+        },
+        "suspected_black_feed": false
+      },
+      "release": "ok",
+      "reconnect": "ok"
+    }
+  ],
+  "unavailable_results": [
+    {
+      "backend": "dshow",
+      "index": 99,
+      "purpose": "unavailable-camera error handling",
+      "opened": false,
+      "graceful": true
+    },
+    {
+      "backend": "msmf",
+      "index": 99,
+      "purpose": "unavailable-camera error handling",
+      "opened": false,
+      "graceful": true
+    }
+  ],
+  "note": "Physical-hardware evidence only. 'reconnect' verifies a close/reopen cycle; a physical unplug test is a manual procedure (HARDWARE_VALIDATION.md).",
+  "summary": {
+    "backends_with_device": [
+      "dshow",
+      "msmf"
+    ],
+    "any_capture": true,
+    "graceful_unavailable": true
+  }
+}

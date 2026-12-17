@@ -1,0 +1,41 @@
+{
+  "tool": "tools/hardware_camera_test.py",
+  "timestamp_utc": "2026-12-17T09:03:10Z",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "python": "3.10.12",
+  "opencv": "5.1.0",
+  "backends_requested": [
+    "v4l2"
+  ],
+  "enumeration": {
+    "v4l2": {
+      "0": "no-device",
+      "1": "no-device",
+      "2": "no-device",
+      "3": "no-device"
+    }
+  },
+  "backend_results": [
+    {
+      "backend": "v4l2",
+      "label": "V4L2",
+      "index": 0,
+      "open": "failed (no device or backend unavailable)"
+    }
+  ],
+  "unavailable_results": [
+    {
+      "backend": "v4l2",
+      "index": 99,
+      "purpose": "unavailable-camera error handling",
+      "opened": false,
+      "graceful": true
+    }
+  ],
+  "note": "Physical-hardware evidence only. 'reconnect' verifies a close/reopen cycle; a physical unplug test is a manual procedure (HARDWARE_VALIDATION.md).",
+  "summary": {
+    "backends_with_device": [],
+    "any_capture": false,
+    "graceful_unavailable": true
+  }
+}
