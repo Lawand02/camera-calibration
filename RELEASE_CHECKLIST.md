@@ -82,6 +82,42 @@ Artifacts land in `releases/` (gitignored — never commit binaries).
 - [ ] Commit packaging/doc changes separately (`release: ...`);
       never amend history.
 
+## 7. Code signing (optional — currently UNSIGNED)
+
+Current status (explicit): **both release artifacts are UNSIGNED.** No fake
+signatures are ever produced; unsigned status is recorded in
+`releases/RELEASE_MANIFEST.json` and must be restated in release notes.
+
+### Windows (Authenticode)
+
+- Certificate requirement: a code-signing certificate (OV/EV from a CA, or
+  Azure Trusted Signing). The private key / certificate **never** goes into
+  git — only environment variables and the local certificate store.
+- Procedure (`packaging\windows\sign_release.ps1`, store-based, no password
+  on command lines):
+  1. Certificate present in `Cert:\CurrentUser\My` or `Cert:\LocalMachine\My`;
+     set `CC_SIGN_THUMBPRINT` (or `CC_SIGN_SUBJECT` wildcard) and optionally
+     `CC_SIGN_TIMESTAMP` (default: digicert RFC3161).
+  2. Sign the inner exe → rebuild the installer → sign the installer
+     (order matters; the script header documents it).
+  3. Regenerate `releases\SHA256SUMS` + `RELEASE_MANIFEST.json`
+     (signing changes hashes).
+  4. Verify: `Get-AuthenticodeSignature <file>` (OK / NotTrusted-for-test-certs)
+     or `signtool verify /pa /v <file>` when the Windows SDK is installed.
+- Without a certificate the script prints the exact unsigned status and exits 0
+  (`-Require` turns that into exit 2 for release gates).
+
+### Linux
+
+- **Integrity** (any publisher): `cd releases && sha256sum -c SHA256SUMS`.
+- **Authenticity** (optional): `CC_GPG_KEY=<fingerprint> bash
+  packaging/linux/sign_manifest.sh` produces detached `*.asc` signatures of
+  `SHA256SUMS` and `RELEASE_MANIFEST.json`; recipients verify with
+  `gpg --verify <file>.asc <file>` after importing the public key.
+- **APT repository metadata signing is NOT introduced** — this project ships
+  a direct `.deb`, not a repository. Do not confuse checksum files with
+  repository signing (Releases/InRelease).
+
 ## Known platform limitations (carry into release notes)
 
 - Unsigned artifacts; no automatic updates; no CI release automation.
