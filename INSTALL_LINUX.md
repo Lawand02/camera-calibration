@@ -112,7 +112,8 @@ dpkg-deb --contents camera-calibration.deb
    closing the app releases the device.
 
 WSL2 has no `/dev/video*` devices — hardware testing requires a real Linux
-machine.
+machine. Recorded results, the PENDING matrix (incl. the V4L2 graceful
+no-device path) and the recording template: `HARDWARE_VALIDATION.md`.
 
 ## Known limitations
 

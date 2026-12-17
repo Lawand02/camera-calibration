@@ -151,6 +151,48 @@ Frozen-build docs: `BUILD_LINUX.md`, `BUILD_WINDOWS.md`. Frozen exes accept
 
 ## Recent changes (newest first — always append here)
 
+- **2026-12-17**: Phase 6 — release engineering (branch
+  `phase6-release-engineering`; main stays at Phase 5 until merge).
+  **6A** audit (`PHASE6_INITIAL_AUDIT.md`): artifacts/scripts/hardware
+  inventoried; found `build_windows.ps1` exit-code gap + repo has no
+  LICENSE/README/CI. **6B** license: owner confirmed **MIT** — `LICENSE`,
+  pyproject field, DEB copyright (no more `License: UNKNOWN`),
+  `packaging/notices/` (verbatim texts from the pinned wheels: Qt/PySide6
+  LGPL-3.0, OpenCV Apache-2.0 + LICENSE-3RD-PARTY incl. FFmpeg LGPL, NumPy
+  BSD-3, PyInstaller COPYING w/ **Bootloader Exception** — no GPL effect on
+  the app, PSF; notes for MSVC runtime/system libs/Inno/dev-only tools)
+  shipped in installer (`{app}\licenses`) + DEB
+  (`/usr/share/doc/camera-calibration/licenses`); `DEPENDENCY_LICENSE_REPORT.md`
+  (risks R1–R4 documented). **FIX**: `build_deb.sh` kept a STALE artifact
+  when the output .deb pre-existed (`mv` was guarded) — always replaces now.
+  **6C** CI: `.github/workflows/tests.yml` (ubuntu-22.04 + windows-latest ×
+  py 3.10–3.13; matrix justified by wheel tags: PySide6 cp310-abi3, cv2
+  cp37-abi3, numpy cp310–cp313) + `linux-package.yml` (bundle→DEB→install→
+  purge data-preservation); YAML-validated, steps mirror locally validated
+  procedures; **not executed** (no CI remote — documented). **6D**:
+  `build_windows.ps1` $LASTEXITCODE checks + artifact existence checks
+  (both scripts); `packaging/make_release_manifest.py` →
+  `releases/SHA256SUMS` + `RELEASE_MANIFEST.json` (provenance, no private
+  paths; bit-for-bit reproducibility NOT claimed — checksums + recorded
+  provenance instead). **6E**: optional signing — `packaging/windows/
+  sign_release.ps1` (store-based Authenticode via env vars, no secrets in
+  git, UNSIGNED-reporting skip mode, -Require exit 2) +
+  `packaging/linux/sign_manifest.sh` (GPG detached sigs of integrity files;
+  checksum≠signature; no APT repo signing); artifacts currently **UNSIGNED**
+  (explicit). **6F** hardware: `tools/hardware_camera_test.py` (cv2-level
+  probe: enumeration/open/capture/resolution read-back/measured FPS +
+  stability/release/reconnect/graceful-unavailable); **RECORDED** Windows
+  Integrated Camera: DSHOW 7.55 fps @1080p stable (jitter 0.16) vs MSMF
+  25.64 fps bursty (jitter 1.30), 3 resolutions genuinely supported, 0
+  failed reads; WSL V4L2 graceful no-device path; evidence in
+  `hardware-reports/*.json`; `HARDWARE_VALIDATION.md` (procedures, PENDING
+  matrix: See3CAM_CU30 absent/iGS612 absent/AXIS absent/Linux V4L2
+  hardware; recording template). App backend preference UNCHANGED.
+  **6G** docs: `README.md` (new — platforms, backends, calibration
+  limitations incl. 95-vs-99.5 mm + FIX_K3, known issues, data/backup/
+  upgrade/uninstall, verification), DEPENDENCIES Python-matrix note,
+  checklist CI step. Full gate + release decision: `PHASE6_REPORT.md`.
+
 - **2026-12-16**: Phase 5 — Windows installer + Linux DEB (no AppImage /
   auto-update / CI). New: `packaging/windows/installer.iss` (Inno Setup 6;
   stable AppId `e9c26212-153d-4778-8261-a5ec38b91a1e` — registry key has NO

@@ -15,7 +15,7 @@ License audit for every dependency (incl. bundled native components):
 |---|---|---|
 | 3.10 | **Tested** | 3.10.12 Linux/WSL x64 — 168 passed (both OpenCV variants) |
 | 3.13 | **Tested** | 3.13.7 Windows x64 — 166 passed + 2 skipped (POSIX-only tests) |
-| 3.11 / 3.12 | Expected compatible, **not tested** | pinned wheels exist; no validation executed here |
+| 3.11 / 3.12 | Wheels exist, **not tested here** | PyPI wheel tags verified 2026-12-17 (PySide6 `cp310-abi3`, opencv-headless `cp37-abi3`, numpy `cp310`–`cp313`); CI matrix includes them (`.github/workflows/tests.yml`) but CI has not been executed yet |
 | < 3.10 | Not supported | `requires-python = ">=3.10"` |
 | 3.14+ | Not evaluated | — |
 

@@ -98,7 +98,10 @@ On a machine with a camera:
    the device (replug → it can be opened again immediately).
 
 Record results (backend, camera model, date) in the release notes before
-claiming hardware support.
+claiming hardware support. Recorded results, the PENDING device matrix and
+the reusable recording template: `HARDWARE_VALIDATION.md` (2026-12-17:
+Integrated Camera tested on both backends — note MSMF delivered ~3.4× the
+FPS of DirectShow at 1080p on that device).
 
 ## Known limitations
 

@@ -34,6 +34,9 @@ Artifacts land in `releases/` (gitignored — never commit binaries).
 ## 2. Regression (all must pass — never alter calibration values to pass)
 
 - [ ] `QT_QPA_PLATFORM=offscreen python3 -m pytest tests/ -q` → 172 passed
+- [ ] CI green if the repo is hosted (`.github/workflows/tests.yml` matrix +
+      `linux-package.yml`); otherwise run the equivalent steps locally in
+      clean environments (both OpenCV variants not required simultaneously)
 - [ ] Golden fixtures + real-data sha256 manifest unchanged
       (`tests/golden/`, `tests/baseline/real_results_manifest.json`)
 - [ ] Frozen `--self-check` 4/4 on BOTH bundles (before packaging)
