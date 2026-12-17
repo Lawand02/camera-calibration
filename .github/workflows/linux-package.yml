@@ -1,0 +1,84 @@
+# Linux packaging workflow — frozen bundle + DEB build & verification
+#
+# STATUS (Phase 6C): authored but NOT YET EXECUTED (no CI remote in this
+# environment). Mirrors the exact procedure validated locally on Ubuntu
+# 22.04 in Phases 4-6 (bundle build, frozen self-check, DEB build, install,
+# CLI battery, purge data-preservation).
+#
+# Read-only permissions, no secrets, no publishing.
+
+name: linux-package
+
+on:
+  push:
+    branches: [main, "phase6*", "ci*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Build frozen Linux bundle (isolated build venv)
+        run: bash packaging/build_linux.sh
+
+      - name: Frozen self-check (golden regression, 4/4 expected)
+        run: dist/linux/CameraCalibration/CameraCalibration --self-check
+
+      - name: Build DEB
+        run: bash packaging/linux/build_deb.sh
+
+      - name: DEB metadata + contents
+        run: |
+          dpkg-deb --info releases/camera-calibration.deb
+          dpkg-deb --contents releases/camera-calibration.deb | head -n 40
+
+      - name: Install declared runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libdrm2 libegl1 libgl1 libwayland-client0 libwayland-cursor0 \
+            libwayland-egl1 libwayland-server0 libxcb1 libxcb-cursor0 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-render-util0 libxcb-shape0 libxcb-util1 libxcb-xkb1 \
+            libxkbcommon-x11-0
+
+      - name: Install package + CLI verification
+        run: |
+          sudo dpkg -i releases/camera-calibration.deb
+          dpkg -l camera-calibration | tail -n 1
+          camera-calibration --version
+          camera-calibration --diagnostics | head -n 6
+          camera-calibration --smoke-test
+          camera-calibration --self-check
+
+      - name: Purge preserves user data (SHA-256)
+        run: |
+          mkdir -p "$HOME/.local/share/CameraCalibration/TestCam"
+          echo "phase6c-purge-probe" > "$HOME/.local/share/CameraCalibration/TestCam/probe.txt"
+          BEFORE=$(sha256sum "$HOME/.local/share/CameraCalibration/TestCam/probe.txt")
+          sudo dpkg -P camera-calibration
+          AFTER=$(sha256sum "$HOME/.local/share/CameraCalibration/TestCam/probe.txt")
+          [ "$BEFORE" = "$AFTER" ] || { echo "user data changed!"; exit 1; }
+          [ ! -e /opt/camera-calibration ] || { echo "/opt survived purge!"; exit 1; }
+          echo "purge OK: user data identical, /opt removed"
+
+      - name: Upload DEB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: camera-calibration-deb-ubuntu22.04
+          path: releases/camera-calibration.deb
+          retention-days: 14
