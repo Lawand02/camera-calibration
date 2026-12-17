@@ -27,6 +27,9 @@ Artifacts land in `releases/` (gitignored — never commit binaries).
 - [ ] `powershell -File packaging\build_windows.ps1` → `dist\windows\CameraCalibration\`
 - [ ] `powershell -File packaging\windows\build_installer.ps1` → `releases\CameraCalibration-Setup.exe`
 - [ ] `bash packaging/linux/build_deb.sh` → `releases\camera-calibration.deb`
+- [ ] `python3 packaging/make_release_manifest.py` → `releases\SHA256SUMS`
+      + `releases\RELEASE_MANIFEST.json` (version, commit, UTC timestamp,
+      toolchain versions, per-artifact size + SHA-256; no private paths)
 
 ## 2. Regression (all must pass — never alter calibration values to pass)
 
@@ -70,6 +73,9 @@ Artifacts land in `releases/` (gitignored — never commit binaries).
 
 ## 6. Distribute
 
+- [ ] Verify artifact integrity: `cd releases && sha256sum -c SHA256SUMS`
+      (must print OK for both artifacts); ship `RELEASE_MANIFEST.json`
+      with the release.
 - [ ] Record SHA-256 + size of both artifacts in the release notes.
 - [ ] Artifacts are unsigned — document the SmartScreen (Windows) and
       "unauthenticated local package" (apt) warnings for users.

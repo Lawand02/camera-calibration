@@ -33,10 +33,13 @@ echo "== building (onedir) =="
 "$PY" -m PyInstaller packaging/linux/camera_calibration.spec \
     --distpath "$DIST" --workpath "$WORK" --clean --noconfirm
 
+EXE="$DIST/CameraCalibration/CameraCalibration"
+[[ -x "$EXE" ]] || { echo "ERROR: build produced no executable at $EXE" >&2; exit 1; }
+
 echo
 echo "== build metadata used =="
 cat build/version_info.json
 echo
-echo "== done: $DIST/CameraCalibration/CameraCalibration =="
-echo "smoke test:  $DIST/CameraCalibration/CameraCalibration --smoke-test"
-echo "self-check:  $DIST/CameraCalibration/CameraCalibration --self-check"
+echo "== done: $EXE =="
+echo "smoke test:  $EXE --smoke-test"
+echo "self-check:  $EXE --self-check"

@@ -22,25 +22,34 @@ if (-not (Test-Path $Py)) {
         $Launcher = "C:\Program Files\Python313\python.exe"
     }
     & $Launcher -3.13 -m venv $BuildVenv
+    if ($LASTEXITCODE -ne 0) { throw "venv creation failed ($LASTEXITCODE)" }
 }
 
 Write-Host "== installing pinned build dependencies =="
 & $Py -m pip install -q --upgrade pip
+if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed ($LASTEXITCODE)" }
 & $Py -m pip install -q -r requirements-build.txt
+if ($LASTEXITCODE -ne 0) { throw "pip install failed ($LASTEXITCODE)" }
 & $Py -m pip list | Select-String -Pattern "^(PySide6|opencv|numpy|pytest|pyinstaller)"
 
 Write-Host "== generating icon + build metadata =="
 & $Py packaging\make_icons.py
+if ($LASTEXITCODE -ne 0) { throw "make_icons failed ($LASTEXITCODE)" }
 & $Py packaging\make_version_info.py build\version_info.json
+if ($LASTEXITCODE -ne 0) { throw "make_version_info failed ($LASTEXITCODE)" }
 
 Write-Host "== building (onedir) =="
 & $Py -m PyInstaller packaging\windows\camera_calibration.spec `
     --distpath $Dist --workpath $Work --clean --noconfirm
+if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed ($LASTEXITCODE)" }
+
+$BuiltExe = Join-Path $Dist "CameraCalibration\CameraCalibration.exe"
+if (-not (Test-Path $BuiltExe)) { throw "build produced no executable at $BuiltExe" }
 
 Write-Host ""
 Write-Host "== build metadata used =="
 Get-Content build\version_info.json
 Write-Host ""
-Write-Host "== done: $Dist\CameraCalibration\CameraCalibration.exe =="
-Write-Host "smoke test:  $Dist\CameraCalibration\CameraCalibration.exe --smoke-test"
-Write-Host "self-check:  $Dist\CameraCalibration\CameraCalibration.exe --self-check"
+Write-Host "== done: $BuiltExe =="
+Write-Host "smoke test:  $BuiltExe --smoke-test"
+Write-Host "self-check:  $BuiltExe --self-check"
