@@ -14,6 +14,10 @@ Artifacts land in `releases/` (gitignored — never commit binaries).
 - [ ] Bundle build metadata (`version_info.json`: commit + UTC timestamp)
       matches the app-code commit. If app code changed, rebuild the bundle
       FIRST — installers/DEB wrap the Phase-4 output and never rebuild it.
+- [ ] License declarations consistent: `LICENSE` (MIT) == pyproject ==
+      DEB copyright == docs; third-party notices in `packaging/notices/`
+      current (regenerate after any dependency upgrade —
+      `DEPENDENCY_LICENSE_REPORT.md` §6).
 - [ ] About dialog (in-app) shows the expected version (it reads
       `app/version.py` at runtime).
 
@@ -77,6 +81,6 @@ Artifacts land in `releases/` (gitignored — never commit binaries).
 - Unsigned artifacts; no automatic updates; no CI release automation.
 - Windows x64 only; Linux amd64 only.
 - Linux glibc ≥ 2.35 (Ubuntu 22.04+ / Debian 12+; tested on Ubuntu 22.04.5 only).
-- DEB copyright states `License: UNKNOWN` until the repository declares a
-  license — resolve before external redistribution.
+- Project license: MIT (resolved 2026-12-16); third-party notices ship in
+  both artifacts — see `DEPENDENCY_LICENSE_REPORT.md` for risks R1–R4.
 - Physical camera support not validated by automation.

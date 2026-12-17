@@ -7,6 +7,10 @@ name = "camera-calibration-gui"
 version = "1.0.0"
 description = "PySide6 camera calibration application: live USB camera and image upload workflows"
 requires-python = ">=3.10"
+license = {text = "MIT"}
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+]
 # Minimum supported floors; exact tested pins live in requirements*.txt
 # (see DEPENDENCIES.md). Keep floors and pins in sync.
 dependencies = [

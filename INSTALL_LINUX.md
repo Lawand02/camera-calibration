@@ -26,12 +26,15 @@ sudo dpkg -i camera-calibration.deb && sudo apt-get -f install
 | `/usr/bin/camera-calibration` | launcher (forwards arguments, preserves environment) |
 | `/usr/share/applications/camera-calibration.desktop` | desktop entry |
 | `/usr/share/icons/hicolor/256x256/apps/camera-calibration.png` | application icon |
-| `/usr/share/doc/camera-calibration/` | copyright + changelog |
+| `/usr/share/doc/camera-calibration/` | copyright, changelog, `licenses/` (third-party notices) |
 
-**License note**: the source repository declares **no license** (no
-LICENSE/COPYING file exists). The package copyright therefore states
-`License: UNKNOWN` — an honest notice, not an invented license. Resolve the
-license status before any external redistribution.
+**License**: the project is **MIT** licensed (repository `LICENSE`).
+Third-party license texts (Qt/PySide6 LGPL-3.0, OpenCV Apache-2.0 + bundled
+components incl. FFmpeg, NumPy BSD-3-Clause, Python PSF, PyInstaller
+GPLv2-with-Bootloader-Exception, plus notes for MSVC runtime / system
+libraries / Inno Setup) ship in
+`/usr/share/doc/camera-calibration/licenses/` — see `NOTICES.md` there.
+Full audit: `DEPENDENCY_LICENSE_REPORT.md`.
 
 ## Runtime dependencies (inspected, not guessed)
 

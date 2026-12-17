@@ -5,6 +5,10 @@ Exact tested pins: `requirements.txt` (runtime/release lock),
 `requirements-dev.txt` (tests), `requirements-build.txt` (packaging).
 Update floors and pins together — never one without the other.
 
+License audit for every dependency (incl. bundled native components):
+`DEPENDENCY_LICENSE_REPORT.md` (Phase 6B); shipped notice texts:
+`packaging/notices/`.
+
 ## Supported vs tested Python
 
 | Version | Status | Evidence |

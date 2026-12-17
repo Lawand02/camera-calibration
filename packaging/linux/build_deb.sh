@@ -91,6 +91,12 @@ install -m 0644 "$REPO_ROOT/assets/icon.png" \
 install -m 0644 "$TEMPLATE/copyright" \
         "$STAGING/usr/share/doc/camera-calibration/copyright"
 
+# Third-party license notices (ships with the package)
+mkdir -p "$STAGING/usr/share/doc/camera-calibration/licenses"
+cp -a "$REPO_ROOT/packaging/notices/." "$STAGING/usr/share/doc/camera-calibration/licenses/"
+find "$STAGING/usr/share/doc/camera-calibration/licenses" -type d -exec chmod 0755 {} +
+find "$STAGING/usr/share/doc/camera-calibration/licenses" -type f -exec chmod 0644 {} +
+
 INSTALLED_SIZE="$(du -sk "$STAGING" | awk '{print $1}')"
 
 sed -e "s/@VERSION@/$VERSION/g" \
@@ -112,8 +118,10 @@ sed -e "s/@VERSION@/$VERSION/g" \
 # --- build ---------------------------------------------------------------------
 mkdir -p "$(dirname "$OUT")"
 dpkg-deb --build --root-owner-group "$STAGING"
-# dpkg-deb names the artifact after the staging directory:
-[[ -f "$OUT" ]] || mv "$STAGING.deb" "$OUT"
+# dpkg-deb names the artifact after the staging directory; ALWAYS replace the
+# requested output (a previous guard silently kept a stale artifact when OUT
+# already existed — found in Phase 6B, fixed here).
+mv -f "$STAGING.deb" "$OUT"
 
 echo "DEB: $OUT ($(du -h "$OUT" | awk '{print $1}'))"
 sha256sum "$OUT"

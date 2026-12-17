@@ -70,6 +70,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 ; Complete Phase-4 PyInstaller onedir output (exe + _internal).
 Source: "..\..\dist\windows\CameraCalibration\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Third-party license notices (shipped alongside the application).
+Source: "..\..\packaging\notices\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"; Comment: "Checkerboard camera calibration"

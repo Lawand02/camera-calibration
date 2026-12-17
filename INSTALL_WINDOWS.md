@@ -19,6 +19,15 @@ The installer is **unsigned**; SmartScreen/antivirus may warn (a known false-pos
 pattern for PyInstaller applications). Record the SHA-256 before distributing —
 see `RELEASE_CHECKLIST.md`.
 
+## License and third-party notices
+
+The application is **MIT** licensed (repository `LICENSE`). Third-party
+license texts ship in `C:\Program Files\CameraCalibration\licenses\`
+(`NOTICES.md` index + Qt/PySide6 LGPL-3.0, OpenCV Apache-2.0 and bundled
+components incl. FFmpeg, NumPy BSD-3-Clause, Python PSF, PyInstaller
+COPYING with the Bootloader Exception). Full audit:
+`DEPENDENCY_LICENSE_REPORT.md` in the source repository.
+
 ## Where user data lives
 
 All user data lives **outside** the installation directory:

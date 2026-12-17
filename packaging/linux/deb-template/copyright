@@ -3,10 +3,35 @@ Upstream-Name: camera-calibration
 Upstream-Contact: Camera Calibration Developers <dev@camera-calibration.local>
 
 Files: *
-Copyright: Camera Calibration project contributors
-License: UNKNOWN
- The source repository from which this package was built declares no
- license: no LICENSE or COPYING file exists in the repository. Until the
- project owners declare a license, redistribution rights are unclear and
- this package must be treated as all-rights-reserved. This notice is
- intentionally honest rather than inventing a license.
+Copyright: 2026 Camera Calibration project contributors
+License: MIT
+
+Comment:
+ Third-party license texts ship alongside this package in
+ /usr/share/doc/camera-calibration/licenses/ (see NOTICES.md there):
+ Qt 6 / PySide6 LGPL-3.0, OpenCV Apache-2.0 plus its bundled third-party
+ components (incl. FFmpeg, LGPL), NumPy BSD-3-Clause, Python PSF license,
+ PyInstaller GPLv2-with-Bootloader-Exception, and notes for the MSVC
+ runtime (Windows), Linux system libraries (DEB Depends, not bundled) and
+ the Inno Setup installer toolchain. Full audit: DEPENDENCY_LICENSE_REPORT.md
+ in the source repository.
+
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining
+ a copy of this software and associated documentation files (the
+ "Software"), to deal in the Software without restriction, including
+ without limitation the rights to use, copy, modify, merge, publish,
+ distribute, sublicense, and/or sell copies of the Software, and to
+ permit persons to whom the Software is furnished to do so, subject to
+ the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included
+ in all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
