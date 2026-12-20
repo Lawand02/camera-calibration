@@ -18,13 +18,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from app.core.calibration_engine import CalibrationEngine
+from app.core.calibration_engine import CalibrationEngine, calibration_model_flags
 from app.core.checkerboard import CheckerboardPattern
 from app.core.dataset import Dataset
 from app.core.storage import CalibrationStore, sanitize_name
 from app.core.validation import validate_records
 from app.widgets.calibration_result_dialog import CalibrationResultDialog
 from app.widgets.dataset_panel import DatasetPanel
+from app.widgets.calibration_model import CalibrationModelControl
 from app.widgets.square_size import SquareSizeControl
 from app.widgets.validation_dialog import ValidationReportDialog
 from app.workers import (
@@ -89,6 +90,8 @@ class UploadPanel(QWidget):
         self._pattern_worker = None
         self._auto_pattern_attempted = False
         self.square_size_control = SquareSizeControl(self)
+        self.model_control = CalibrationModelControl(self)
+        self.model_control.model_changed.connect(self._on_model_changed)
 
         self.dataset_panel = DatasetPanel("Uploaded images")
         self.dataset_panel.set_dataset(self._dataset)
@@ -111,6 +114,8 @@ class UploadPanel(QWidget):
         toolbar.addWidget(self.btn_auto_pattern)
         toolbar.addSpacing(12)
         toolbar.addWidget(self.square_size_control)
+        toolbar.addSpacing(12)
+        toolbar.addWidget(self.model_control)
         toolbar.addStretch(1)
 
         actions = QHBoxLayout()
@@ -145,6 +150,9 @@ class UploadPanel(QWidget):
     def _on_square_size_changed(self, value: float):
         self._engine.square_size = float(value)
         self._engine.square_height = self.square_size_control.square_height()
+
+    def _on_model_changed(self, model: str):
+        self._engine.flags = calibration_model_flags(model)
 
     def pattern(self) -> CheckerboardPattern:
         index = self.pattern_combo.currentIndex()
@@ -423,6 +431,7 @@ class UploadPanel(QWidget):
 
         self._engine.square_size = self.square_size_control.square_size()
         self._engine.square_height = self.square_size_control.square_height()
+        self._engine.flags = self.model_control.flags
         self.dataset_panel.btn_calibrate.setEnabled(False)
         self._calib_worker = run_calibration_with_progress(
             self._engine, selected, self.pattern(), camera, resolution, self._store, self,

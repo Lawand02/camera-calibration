@@ -1,11 +1,18 @@
 # Virtual environments (never commit; venv/ here is the Windows build env)
 venv/
 .venv/
+env/
 
 # Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
 
 # User calibration data & regenerable analysis artifacts — never commit
 results/
@@ -15,13 +22,39 @@ img/
 # Development-mode app dirs (frozen builds use platform dirs instead)
 config/
 .cache/
+logs/
+*.log
 
-# Packaging / release outputs
+# Temporary / atomic-write remnants
+*.part
+*.tmp
+
+# Packaging / release outputs (regenerable via packaging/ scripts)
 dist/
 build/
 releases/
-*.egg-info/
+
+# Local configuration, secrets & credentials — never commit
+.env
+.env.*
+*.pem
+*.key
+
+# IDE
+.idea/
+.vscode/
 
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Notes:
+# - requirements*.txt, pyproject.toml, LICENSE, AGENTS.md, docs/, assets/,
+#   samples/, packaging/, .github/, tests/ (incl. tests/golden fixtures and
+#   tests/baseline manifests) are NOT ignored — they are required source.
+# - packaging/*/*.spec files are maintained sources, NOT generated, so no
+#   blanket *.spec ignore is used.
+# - .gitignore does not untrack already-tracked files; anything listed here
+#   that is already tracked must be reviewed individually before any
+#   `git rm --cached`.

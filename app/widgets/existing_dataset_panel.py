@@ -25,12 +25,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from app.core.calibration_engine import CalibrationEngine
+from app.core.calibration_engine import CalibrationEngine, calibration_model_flags
 from app.core.checkerboard import CheckerboardPattern
 from app.core.dataset import Dataset, ImageRecord
 from app.core.storage import CalibrationStore
 from app.widgets.calibration_result_dialog import CalibrationResultDialog
 from app.widgets.image_viewer import ImageViewer
+from app.widgets.calibration_model import CalibrationModelControl
 from app.widgets.square_size import SquareSizeControl
 from app.workers import CalibrationWorker, run_calibration_with_progress
 
@@ -86,6 +87,8 @@ class ExistingDatasetPanel(QWidget):
 
         self.square_size_control = SquareSizeControl(self)
         self.square_size_control.changed.connect(self._on_square_size_changed)
+        self.model_control = CalibrationModelControl(self)
+        self.model_control.model_changed.connect(self._on_model_changed)
         self.spin_cols.valueChanged.connect(lambda _: self.square_size_control.update_board(self.pattern()))
         self.spin_rows.valueChanged.connect(lambda _: self.square_size_control.update_board(self.pattern()))
 
@@ -102,6 +105,8 @@ class ExistingDatasetPanel(QWidget):
         toolbar.addWidget(self.spin_rows)
         toolbar.addSpacing(12)
         toolbar.addWidget(self.square_size_control)
+        toolbar.addSpacing(12)
+        toolbar.addWidget(self.model_control)
         toolbar.addStretch(1)
         toolbar.addWidget(self.btn_refresh)
         toolbar.addWidget(self.btn_load)
@@ -150,6 +155,9 @@ class ExistingDatasetPanel(QWidget):
     def _on_square_size_changed(self, value: float):
         self._engine.square_size = float(value)
         self._engine.square_height = self.square_size_control.square_height()
+
+    def _on_model_changed(self, model: str):
+        self._engine.flags = calibration_model_flags(model)
 
     def pattern(self) -> CheckerboardPattern:
         index = self.pattern_combo.currentIndex()
@@ -228,6 +236,7 @@ class ExistingDatasetPanel(QWidget):
         width, height = (int(v) for v in entry["resolution"].split("x"))
         self._engine.square_size = self.square_size_control.square_size()
         self._engine.square_height = self.square_size_control.square_height()
+        self._engine.flags = self.model_control.flags
         self._worker = run_calibration_with_progress(
             self._engine, records, self.pattern(), entry["camera_name"], (width, height),
             self._store, self,

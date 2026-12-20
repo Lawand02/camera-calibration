@@ -24,13 +24,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from app.core.calibration_engine import CalibrationEngine
+from app.core.calibration_engine import CalibrationEngine, calibration_model_flags
 from app.core.camera_manager import CameraManager
 from app.core.checkerboard import CheckerboardPattern, detect_corners, detect_corners_live, draw_corners
 from app.core.dataset import Dataset, ImageRecord
 from app.core.storage import CalibrationStore, sanitize_name
 from app.util.imaging import ndarray_to_pixmap
 from app.widgets.dataset_panel import DatasetPanel
+from app.widgets.calibration_model import CalibrationModelControl
 from app.widgets.square_size import SquareSizeControl
 from app.widgets.calibration_result_dialog import CalibrationResultDialog
 from app.workers import (
@@ -157,6 +158,8 @@ class CameraPanel(QWidget):
 
         self.square_size_control = SquareSizeControl(self)
         self.square_size_control.changed.connect(self._on_square_size_changed)
+        self.model_control = CalibrationModelControl(self)
+        self.model_control.model_changed.connect(self._on_model_changed)
         self.spin_cols.valueChanged.connect(lambda _: self.square_size_control.update_board(self.pattern()))
         self.spin_rows.valueChanged.connect(lambda _: self.square_size_control.update_board(self.pattern()))
 
@@ -215,6 +218,8 @@ class CameraPanel(QWidget):
         format_bar.addWidget(self.btn_auto_pattern)
         format_bar.addSpacing(12)
         format_bar.addWidget(self.square_size_control)
+        format_bar.addSpacing(12)
+        format_bar.addWidget(self.model_control)
 
         action_bar = QHBoxLayout()
         action_bar.addWidget(self.btn_capture)
@@ -270,6 +275,9 @@ class CameraPanel(QWidget):
     def _on_square_size_changed(self, value: float):
         self._engine.square_size = float(value)
         self._engine.square_height = self.square_size_control.square_height()
+
+    def _on_model_changed(self, model: str):
+        self._engine.flags = calibration_model_flags(model)
 
     def _set_busy(self, busy: bool, text: str = ""):
         if busy:
@@ -780,6 +788,7 @@ class CameraPanel(QWidget):
         self._store.sync_records(camera_name, f"{resolution[0]}x{resolution[1]}", records)
         self._engine.square_size = self.square_size_control.square_size()
         self._engine.square_height = self.square_size_control.square_height()
+        self._engine.flags = self.model_control.flags
         self.btn_calibrate_disabled(True)
         self._worker = run_calibration_with_progress(
             self._engine, records, self.pattern(), camera_name, resolution, self._store, self,

@@ -15,6 +15,26 @@ from .checkerboard import (
 )
 from .dataset import ImageRecord, redetect_for_pattern
 
+# Named monocular calibration models (distortion parameterisations).
+# FULL_MODEL preserves the historical behaviour (flags=0); FIX_K3 uses
+# exactly cv2.CALIB_FIX_K3 and nothing else.
+CALIB_MODEL_FULL = "FULL_MODEL"
+CALIB_MODEL_FIX_K3 = "FIX_K3"
+
+
+def calibration_model_flags(model: str) -> int:
+    """OpenCV flags for a named calibration model (exactly that model's flags)."""
+    if model == CALIB_MODEL_FULL:
+        return 0
+    if model == CALIB_MODEL_FIX_K3:
+        return int(cv2.CALIB_FIX_K3)
+    raise ValueError(f"Unknown calibration model: {model!r}")
+
+
+def distortion_model_name(flags: int) -> str:
+    """Named model for raw OpenCV flags (CALIB_FIX_K3 bit set -> FIX_K3)."""
+    return CALIB_MODEL_FIX_K3 if (int(flags) & cv2.CALIB_FIX_K3) else CALIB_MODEL_FULL
+
 
 @dataclass
 class ImagePose:
@@ -66,6 +86,7 @@ class CalibrationResult:
     square_height: Optional[float] = None
     square_unit: str = "mm"
     flags: int = 0
+    distortion_model: str = ""
     opencv_version: str = ""
     error_stats: Dict = field(default_factory=dict)
     pose_diversity: Dict = field(default_factory=dict)
@@ -115,6 +136,7 @@ class CalibrationResult:
             "square_height": float(self.effective_square_height),
             "square_unit": self.square_unit,
             "flags": int(self.flags),
+            "distortion_model": self.distortion_model or distortion_model_name(self.flags),
             "opencv_version": self.opencv_version,
             "error_stats": self.error_stats,
             "pose_diversity": self.pose_diversity,
@@ -163,6 +185,8 @@ class CalibrationResult:
             ),
             square_unit=data.get("square_unit", "mm"),
             flags=int(data.get("flags", 0)),
+            distortion_model=(data.get("distortion_model", "")
+                               or distortion_model_name(int(data.get("flags", 0)))),
             opencv_version=data.get("opencv_version", ""),
             error_stats=dict(data.get("error_stats") or {}),
             pose_diversity=dict(data.get("pose_diversity") or {}),
@@ -204,8 +228,10 @@ class CalibrationResult:
             lines.append(
                 f"Undistortion crop (alpha=0): {self.undistortion_crop_fraction * 100:.1f}% of frame"
             )
-        if self.flags:
-            lines.append(f"Calibration flags: {self.flags}")
+        lines.append(
+            f"Distortion model: {self.distortion_model or distortion_model_name(self.flags)} "
+            f"(OpenCV flags: {int(self.flags)})"
+        )
         if self.opencv_version:
             lines.append(f"OpenCV: {self.opencv_version}")
         lines += [
@@ -407,6 +433,7 @@ class CalibrationEngine:
             ),
             square_unit=self.square_unit,
             flags=int(self.flags),
+            distortion_model=distortion_model_name(int(self.flags)),
             opencv_version=cv2.__version__,
             error_stats=error_stats,
             pose_diversity=pose_diversity,

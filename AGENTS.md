@@ -151,6 +151,263 @@ Frozen-build docs: `BUILD_LINUX.md`, `BUILD_WINDOWS.md`. Frozen exes accept
 
 ## Recent changes (newest first — always append here)
 
+- **2026-12-20 (7)**: v1.0.0 release preparation (branch
+  `phase6-release-engineering` @ d74ac9d; **nothing committed/staged** per
+  task rules; no app/ code changes — the app diff remains exactly the
+  FIX_K3 set; calibration results hash-verified UNCHANGED).
+  `README.md` fully rewritten for a public audience (features with
+  verification status, screenshots policy, pinned requirements,
+  per-artifact installation + unsigned status, quick start verified
+  against real UI labels — input-source combo, panel buttons — results
+  guide incl. FULL-vs-FIX_K3 + "low RMS ≠ physical accuracy", structure,
+  build-from-source, testing, limitations, roadmap with
+  `X_LWIR = R_rel · X_RGB + T_rel`, contributing, MIT). `.gitignore`
+  extended (.mypy/.ruff caches, .coverage, htmlcov, env/, logs/, *.log,
+  *.part/*.tmp, .env*, *.pem/*.key, .idea/, .vscode/, desktop.ini;
+  `*.spec` deliberately NOT ignored — packaging specs are maintained
+  sources); `git check-ignore` validated both directions. New:
+  `CHANGELOG.md` ([1.0.0] - 2026-12-20, verified content only),
+  `RELEASE_NOTES.md`, `docs/{INSTALLATION,BUILDING,ROADMAP}.md`,
+  `docs/screenshots/README.md` (NO screenshots shipped — none fabricated),
+  `.github/pull_request_template.md` + ISSUE_TEMPLATE (bug/feature),
+  `V1_RELEASE_READINESS_REPORT.md` → verdict **CONDITIONALLY READY**.
+  Version already consistent: single source `app/version.py` = 1.0.0 →
+  pyproject/deb (build_deb.sh parses)/installer (build_installer.ps1
+  parses)/make_version_info/make_release_manifest; frozen bundle built
+  TODAY reports 1.0.0 @ d74ac9d correctly (dev `build/version_info.json`
+  is a stale gitignored artifact — cosmetic only). Executed today: suite
+  **184 passed**, `--smoke-test` OK, `--self-check` 4/4, Linux bundle
+  rebuilt (`build_linux.sh` exit 0) + frozen smoke/self-check gates pass.
+  Blockers (owner actions): no GitHub remote (CI never executed; publish
+  impossible), `releases/` artifacts stale (Phase 6, pre-FIX_K3 — rebuild
+  DEB/installer + manifest from the release commit), artifacts unsigned,
+  hardware matrix incomplete (Integrated Camera only), screenshots
+  pending. Staging plan (categories A–D, explicit `git add` list +
+  commit message `release: prepare Camera Calibration v1.0.0`) in
+  V1_RELEASE_READINESS_REPORT.md §12 — NOT executed.
+
+- **2026-12-20 (6)**: Phase 10 — physical accuracy validation
+  (`experiments/phase10_physical_accuracy_2026/`, gitignored). **Physical
+  accuracy NOT VALIDATED — all six spec questions INCONCLUSIVE**: no
+  independent board measurements exist (board never measured; spec §9 stop
+  rule applied — nothing fabricated, nothing inferred from the calibration,
+  calibration untouched, model selection stays closed at Phase 9's FIX_K3).
+  Delivered: `PHYSICAL_MEASUREMENT_PROTOCOL.md` (multi-square-span pitch
+  measurement, board dims, flatness, rigidity, instrument/resolution
+  recording, Type A/B + combined uncertainty, STOP rule),
+  `measurement_template.csv`, `scripts/` (00_intake, 01_sensitivity with
+  ready-to-use MEASURED mode, 02_uncertainty, 03_summarize_measurements,
+  geometry_tests_template = §5 design gated NOT RUNNABLE, 90_finalize),
+  manifests + `validation.json` (protection **PASS**: app/tests/golden/
+  persisted/all 5 prior experiment dirs/official .m UNCHANGED, git HEAD
+  d74ac9d unchanged, status identical, no commits; suite not re-run — no
+  app code touched). **Key computational finding (F1, measured)**: under
+  UNIFORM pitch scaling the solution scales EXACTLY — depths ×s while
+  fx/fy/cx/cy, D, R and reprojection are INVARIANT (|Δfx| ≤ 1e-4 %,
+  |dD| ≤ 6e-6, RMS 1±1e-7, tz ratio/s = 1±2e-8): object scale is absorbed
+  by translation (u = cx + f·X/Z) → **board scale cannot explain any
+  intrinsic-focal discrepancy** (upgrades the Phase 8/9 ledger: Phase 8's
+  −4.86 px fx move was ANISOTROPIC scaling, unabsorbable, still ≪ 33 px;
+  Phase 9 H1 decomposition stands). Metric scale is inherited 1:1 from the
+  pitch assumption (tz ∝ s). **Uncertainty budget (F2)**: corner-residual
+  proxy mean 0.432/p95 1.35 px (n=14,680, both models); intrinsic
+  bootstrap std fx 6.49 px etc. (Phase 9 cited); NEW depth estimator
+  variability **1.68 %** (median-tz std 59.3 mm @ 3530 mm, B=50 paired,
+  seeds 20268220..20268269) — larger than caliper-grade pitch uncertainty
+  would be. To complete validation: fill measurements/measurement_log.csv
+  per protocol → 03_summarize → 01_sensitivity (measured mode) → report
+  re-issue. Gotcha: p10common.py imports app modules headlessly; Phase 10
+  never decodes raw images (Phase 9 detections_492.npz, hash-pinned).
+
+- **2026-12-19 (5)**: Phase 9 — full 492-image calibration & model
+  stability validation (`experiments/phase9_full492_validation_2026/`,
+  gitignored; `bash run_all.sh` = stages 00→12, report before manifest;
+  master report `PHASE9_REPORT.md`, plan `PHASE9_PLAN.md`). Read-only:
+  intake + stage-11 SHA-256 re-verification → official 492, reference .m,
+  our 367 + persisted calibration, all 4 prior experiment dirs, app/,
+  tests/, golden, failed/ ALL UNCHANGED; git HEAD/branch UNCHANGED, status
+  identical; suite **184 passed**; nothing committed. **Central finding:
+  only 367/492 official images are usable and they ARE the existing 367
+  (pixel-identical, Hamming-0 + full-array equality)** — the other 125
+  contain no detectable 8x5 board under ANY production-equivalent config
+  (24-pattern sweep: 25 images with relaxed-flag false-positive hits only,
+  e.g. 5 "8x5" with aspect 0.88–0.99 vs board ~1.005; **100 are
+  pixel-identical to the app's own 2026-12-14 failed/ captures**, 25 never
+  uploaded; official .m exports **no valid poses among the 125** — .m fact:
+  492 pose slots, only **103 non-NaN, ALL inside our 367**). So the
+  "full-492" calibration == the 367 calibration (reproduction gate:
+  detections bit-identical to Phase 8 record; persisted reproduced to
+  max|dK| 6.4e-10 px; FIX_K3 == uq record to 4e-16). Verdict **FIX_K3
+  preferred** (rules R1 corr(k2,k3)=−0.984 ✓, R2 ratio 15.2× ✓, R4
+  held-out Δ 1.3e-4 px ✓, R5 no FULL benefit 0/5 ✓; R3 strict-fail
+  documented: k3 bootstrap CI [0.002, 2.219] barely excludes 0 — OR-rule
+  carried by R1). **NEW: k3 sign-flips across coverage subsets** (inner
+  −2.59 vs outer +1.64, spread 1.90) — decisive non-identifiability
+  evidence; corr(r⁴,r⁶)=0.9665 over radii 3–533 px. Coverage identical to
+  uq record (9/9 cross-checks; annulus 36.1% unsampled stands). Held-out:
+  cluster-aware splits leak-free (fixed a real bug en route: seen-set mixed
+  filenames/indices duplicated clusters → 10 phantom leaks; after fix 0/5);
+  standard splits leak 36/365 (comparison only). **Reference gap
+  DECOMPOSED**: calibrating on the official 103-pose subset → fx 1268.06
+  (**+9.55 px** vs official, was +33.40) → ~71% of the gap = official
+  effective observation set (H1 supported, assumption-labeled); ~9.5 px
+  (~1.9σ) residual = estimator-level, untestable locally; board scale
+  re-contradicted (implied 102.654×102.751 mm → fx −4.86 only, residual
+  +28.53); 125-image difference measured NOT the cause. Root cause
+  INCONCLUSIVE-but-narrowed. Undistortion FULL-vs-FIX_K3: mean 0.187 / p95
+  0.610 / max 3.98 px (center band 0.028) — exceeds 0.1 px insignificance
+  band (edge-precision relevant). Same 7 outliers as all prior phases
+  (max 5.22 px, ALL classic-fallback detections; 25/367 valid images use
+  fallback); labeled sensitivity (exclude 5 clipped+top-decile) −0.028 px
+  RMS, nothing removed. Gotchas: uq coverage definitions are
+  principal-point-referenced CORNER radii + corner-count 4×4 grid +
+  "azimuth"=horizontal tilt atan2(nx,|nz|) (reverse-engineered from
+  uq/05_pose.py to pass the cross-check); `np.histogram2d` returns 3
+  values; read tool cannot view BMPs (quantitative forensics instead).
+
+- **2026-12-19 (4)**: Phase 8 — physical accuracy & repeatability
+  validation (`experiments/phase8_physical_validation_2026/`, gitignored;
+  `bash run_all.sh` = stages 00–06, ~8 min; master report
+  `PHASE8_REPORT.md`, plan pre-registered in `PHASE8_PLAN.md`). Read-only:
+  all historical experiments + golden + dataset + persisted calibration
+  SHA-256-verified UNCHANGED (stage 00 and 05); git state identical before/
+  after; suite **184 passed**; symbolic flags only (app model API); nothing
+  committed. Findings: (1) **Repeatability PASS** — FULL vs FIX_K3
+  held-out equivalent under BOTH 5x 80/20 split schemes (seeds
+  20261217+1000+i standard / +2000+i cluster-aware; |Δ| ≤ 0.0005 px); k3
+  degeneracy reproduces on independent subsets (FULL k3 std 0.474/0.103 vs
+  FIX_K3 k2 std 0.016–0.018, k3 ≡ 0). (2) **Leak audit (new)** — 24
+  perceptual near-duplicate pairs at the app's own `_dhash` Hamming ≤5
+  threshold (335 at ≤8), **0 corner-space duplicates** (min corner
+  deviation 3.95 px), 18 multi-clusters (largest 5, 42 images); standard
+  splits leak 37/365 val slots → standard held-out NOT claimed fully
+  independent; cluster-aware (leak-free) splits carry the independence
+  claim, equivalence holds there too. (3) **Official-reference
+  investigation** — MEASURED: our 367 images are a **shuffled, 1:1,
+  pixel-identical subset of the official 492 cam0 images** (367/367
+  Hamming-0 dHash matches; our image_001 = cam0_image00475; official set
+  lives in Downloads/MultiCamera0_calibration — all 492 are available
+  locally for a future full-set calibration!). The naive board-scale
+  explanation is **contradicted**: recalibrating at the implied ~102.7 mm
+  pitch moves fx only −4.9 px (residual +28.6 vs official 1258.51) —
+  distortion+pose absorb ~85% of object-scale change; cx converges toward
+  official (535.8 vs 538.0), cy does not (371.4 vs 380.4). Ledger:
+  image-set difference = confirmed contributing factor; estimator/corner
+  effects untestable locally; physical board unmeasured → root cause
+  INCONCLUSIVE. (4) **Protocols prepared, no claims made**:
+  `PHYSICAL_VALIDATION_PROTOCOL.md` (caliper pitch/board/flatness/print-
+  scaling procedure + uncertainty budget) and
+  `REAL_CAMERA_VALIDATION_PLAN.md` (See3CAM_CU30 capture matrix incl.
+  frame-corner coverage for k2/k3 separability, Full-vs-FIX_K3 with
+  pre-registered rules, independent distance checks; hardware never tested
+  — nothing claimed; UQ preference NOT assumed universal). Verdicts:
+  8 PASS / 0 FAIL / 4 INCONCLUSIVE (physical accuracy, reference root
+  cause, real camera, full-frame k2/k3 separability). Gotchas: `_dhash`
+  returns Python ints > int64 → use dtype=uint64 for hash arrays;
+  uq_final_validation's stage-07 manifest recorded only TOP-LEVEL data
+  files (scope hash comparisons accordingly).
+
+- **2026-12-19 (3)**: FIX_K3 implemented as the recommended calibration
+  configuration (branch `phase6-release-engineering`, **uncommitted** — no
+  merge/release). New in `app/core/calibration_engine.py`: named models
+  `CALIB_MODEL_FULL` ("FULL_MODEL", flags=0 — unchanged historical default)
+  and `CALIB_MODEL_FIX_K3` ("FIX_K3", flags=`cv2.CALIB_FIX_K3` exactly, no
+  other bits) + `calibration_model_flags()` / `distortion_model_name()`.
+  Engine API unchanged (plain `flags: int = 0`). UI: new
+  `app/widgets/calibration_model.py` (`CalibrationModelControl`: combo
+  "Full distortion model" / "Fix k3 (recommended for UQ 367-image
+  validation)" + one-line description) integrated into camera/upload/
+  existing-dataset panels (default = full model; no dataset-profile system
+  exists, so the choice is exposed in the UI per spec). Result reporting:
+  `CalibrationResult.distortion_model` (optional, additive JSON key — old
+  files load unchanged, name derived from flags; NPZ untouched); summary
+  now always shows "Distortion model: NAME (OpenCV flags: n)". Tests:
+  `tests/test_calibration_model.py` (12: flags exactness incl.
+  `flags & ~CALIB_FIX_K3 == 0`, k3≡0 under FIX_K3, full-model
+  determinism, both models complete, legacy-dict compat, **golden
+  fixture SHA-256 pins**, GUI control). Suite **184 passed**. Engine
+  validation `experiments/fixk3_engine_validation_2026/` (gitignored):
+  367-image UQ dataset through the real engine with a `calibrateCamera`
+  spy — **engine really passed flags=128 for FIX_K3** (spy-proven, not
+  just UI), RMS 0.8317079899 (baseline 0.8317080825, Δ9.3e-8 px float
+  order; task "~0.831708" ✓), k3 exactly 0; FULL run flags=0 reproduced
+  persisted RMS exactly; persisted files unchanged (store=None). Docs:
+  `CALIBRATION_MODELS.md` (new) + README pointer; report
+  `FIXK3_IMPLEMENTATION_REPORT.md`. **Gotcha: `cv2.CALIB_FIX_K3` = 128 in
+  OpenCV 5.x (32 in 4.x) — never hardcode the number.** Untouched:
+  detection, refinement, object points, calibration math, reprojection,
+  stereo, schemas, existing results, both prior experiment dirs.
+
+- **2026-12-19 (2)**: Final independent validation — UQ St Lucia 367-image
+  calibration (`experiments/uq_final_validation_2026/`, self-contained +
+  gitignored; `bash run_all.sh` re-runs stages 00–08, ~6 min). Read-only;
+  previous experiment `full_vs_fix_k3_2026/` hashed before/after →
+  **PRESERVED**; inputs (367 images, persisted calibration + history, golden
+  fixtures, app/ + main.py + tests/ trees, official .m, tools) re-hashed
+  after → **UNCHANGED**; git shows only this AGENTS.md entry; suite 172
+  passed; **nothing committed**. Findings: **Task 1** latest saved run
+  (ts 2026-12-15T09:37:56) = **FULL model** — flags=0, k3=+1.109710
+  estimated, RMS 0.8315749390; app has no flag config (engine default
+  `flags: int = 0`); history holds the old 95 mm run (RMS 1.0797, flags
+  absent — pre-Phase-2 schema) + a bit-identical archived 99.5 mm run.
+  **Task 2** A/B reproduced on identical fresh detections: full vs persisted
+  max|dK| 1.8e-9, per-image diff 8.9e-16 px; results **bit-identical** to
+  the previous experiment; undistortion maps (all 367, alpha=0) differ by
+  max 5.18 px / mean 0.36 px (growth with radius = frame corners).
+  **Task 3** 7 images >2 px — **the same 7 under both models** (image-
+  specific, not model-specific); full metrics + corner overlays in
+  `outlier_images/`; no removals. **Task 4** the persisted "rotation
+  168.1–180.7°" = **mean–max of per-image axis-angle magnitudes
+  degrees(‖rvec‖)** (`calibration_engine.py`), verified by exact
+  recomputation; ~180° is the corner-labeling convention artifact. Tilt
+  0.4–57.7°, depth 1870–5677 mm (3.0×), 15/16 grid cells, pairwise
+  orientation mean 39.4°; **azimuth swing narrow (4/12 bins)** →
+  pre-registered diversity verdict **PARTIAL** (sufficient for intrinsics;
+  limits: azimuth + unsampled outer annulus → k2/k3 inseparable).
+  **Task 5** official references distinguished: webpage record (hardcoded
+  OFFICIAL in `tools/final_calibration_comparison.py`) is numerically
+  **identical** to `Calib_Results_left.m` (Downloads/MultiCamera0_calibration/
+  …/cam0/, Bouguet export) which adds uncertainties (fc ±4.98 px) +
+  **est_dist=[1,1,1,1,0] → official k3 NOT estimated** + n_ima=492 (103
+  valid poses). Official k2=+0.1797 matches FIX_K3's sign (full model's is
+  opposite); both our models sit +33 px (+6.7σ) above official fx — board-
+  scale assumption, not model choice; RMS differences ≠ proof of physical
+  accuracy. **Recommendation: FIX_K3** (fit-equivalent ΔRMS 1.3e-4 px;
+  k3 degenerate corr −0.9835, 14.7× stability ratio; structurally
+  consistent with official reference; identical outlier behavior).
+  Deliverables: `comparison_report.md`, `calibration_full/fix_k3.json`,
+  `per_image_errors.csv`, `outlier_images/`, `pose_diversity.png`,
+  `intrinsic_comparison.csv`, `reproduction_manifest.json`. Gotcha fixed
+  en route: OpenCV 5.1 `initUndistortRectifyMap(CV_32FC2)` returns
+  `(interleaved (H,W,2) array, None)`; tilt formulas must reference |nz|
+  (board normal can point away from camera).
+
+- **2026-12-19**: Calibration experiment — full 5-coefficient model vs
+  `cv2.CALIB_FIX_K3` (`experiments/full_vs_fix_k3_2026/`, self-contained +
+  gitignored; `bash run_all.sh` re-runs all 8 stages, ~5 min). Read-only
+  against the 367-image UQ St Lucia dataset; production code, persisted
+  calibration and golden fixtures untouched (SHA-256 re-verified; git clean;
+  suite 172 passed). Protocol pre-registered in `experiment_config.json`
+  before execution; calibration call mirrors `calibration_engine.py` exactly.
+  Results: (1) fresh production detection reproduces the persisted full-model
+  calibration **exactly** (max|dK| 1.8e-9) and matches
+  `experiments/cache_1024x768_images.npz` 367/367 — **gotcha: that cache
+  stores RAW SB (rot180) corner order; reverse SB rows before comparing with
+  production detections** (same canonicalization as
+  `tools/final_calibration_comparison.py`). (2) Both models fit identically:
+  RMS 0.831575 (full) vs 0.831708 (FIX_K3) px; held-out (5× 80/20 splits,
+  solvePnP protocol) differs by ≤0.0005 px per split. (3) Full model's k3 is
+  degenerate: 50-rep paired bootstrap corr(k2,k3) = −0.9835, k3 std 0.655 vs
+  FIX_K3 k2 std 0.045 (14.7× ratio), explained by corr(r⁴,r⁶) = 0.966 over
+  r ∈ [6, 528] px. (4) Pre-registered rules R1∧R2∧R3 all PASS →
+  **prefer FIX_K3 for this dataset**, standing caveat: physical accuracy is
+  unverified until the board is physically re-measured (99.5 mm pitch is an
+  assumption; first-order 100 mm scaling → fx ≈ 1298.4, D invariant).
+  Undistortals (alpha=0) geometrically identical — max 8-bit diff 190 only at
+  frame corners (r≈583–624 px), ≤0.021% of pixels >100 levels. Evidence:
+  `comparison_report.md` + 10 plots + 6 visualizations + per-stage JSON/NPZ.
+  Nothing committed (experiment outputs gitignored; AGENTS.md edit only).
+
 - **2026-12-17**: Phase 6 — release engineering (branch
   `phase6-release-engineering`; main stays at Phase 5 until merge).
   **6A** audit (`PHASE6_INITIAL_AUDIT.md`): artifacts/scripts/hardware
